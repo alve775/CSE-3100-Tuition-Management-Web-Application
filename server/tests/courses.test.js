@@ -1,0 +1,107 @@
+import mongoose from "mongoose";
+import { describe, expect, test } from "vitest";
+import { Courses } from "../models/course.js";
+import { api, createUser, tokenFor, uploadedFiles } from "./helpers.js";
+
+const courseFields = {
+    title: "Algebra",
+    description: "Equations for beginners",
+    category: "Math",
+    createdBy: "Ms. Ann",
+    duration: 6,
+    price: 25,
+};
+const lectureFields = { title: "Lecture 1", description: "What is x?" };
+
+// What .attach() needs. The server only looks at the type, so the content can be fake.
+const image = [Buffer.from("fake image"), { filename: "cover.png", contentType: "image/png" }];
+const video = [Buffer.from("fake video"), { filename: "one.mp4", contentType: "video/mp4" }];
+const textFile = [Buffer.from("text"), { filename: "notes.txt", contentType: "text/plain" }];
+
+const unknownId = new mongoose.Types.ObjectId();
+
+const tokenOf = async (role) => tokenFor(await createUser(role));
+
+// These send the form without a file. Add one with .attach("file", ...image)
+const postCourse = (token, fields = courseFields) =>
+    api.post("/api/course/new").set("token", token).field(fields);
+const postLecture = (token, courseId) =>
+    api.post(`/api/course/${courseId}`).set("token", token).field(lectureFields);
+
+describe("creating a course", () => {
+    test("an admin creates a course, and everyone can see it with its image", async () => {
+        await postCourse(await tokenOf("admin")).attach("file", ...image).expect(201);
+
+        const { body } = await api.get("/api/course/all").expect(200);
+        expect(body.courses).toEqual([expect.objectContaining(courseFields)]);
+        await api.get(`/${body.courses[0].image}`).expect(200).expect("Content-Type", "image/png");
+    });
+
+    test("a normal user gets 403", async () => {
+        await postCourse(await tokenOf("user")).attach("file", ...image).expect(403);
+
+        expect(await Courses.countDocuments()).toBe(0);
+        expect(uploadedFiles()).toEqual([]);
+    });
+
+    test("a missing image gets 400", async () => {
+        await postCourse(await tokenOf("admin")).expect(400);
+
+        expect(await Courses.countDocuments()).toBe(0);
+    });
+
+    test("a wrong file type gets 400 and is not saved", async () => {
+        await postCourse(await tokenOf("admin")).attach("file", ...textFile).expect(400);
+
+        expect(uploadedFiles()).toEqual([]);
+    });
+
+    test("missing fields get 400 and the image is deleted again", async () => {
+        const onlyTitle = { title: "Algebra" };
+
+        await postCourse(await tokenOf("admin"), onlyTitle).attach("file", ...image).expect(400);
+
+        expect(uploadedFiles()).toEqual([]);
+    });
+});
+
+describe("opening a course", () => {
+    test("an unknown id gets 404", async () => {
+        await api.get(`/api/course/${unknownId}`).expect(404);
+    });
+
+    test("a malformed id gets 400", async () => {
+        await api.get("/api/course/not-an-id").expect(400);
+    });
+});
+
+describe("adding a lecture", () => {
+    const createCourse = () => Courses.create({ ...courseFields, image: "uploads/images/a.png" });
+
+    test("an admin adds a lecture, and its video is not public", async () => {
+        const course = await createCourse();
+
+        const { body } = await postLecture(await tokenOf("admin"), course.id)
+            .attach("file", ...video)
+            .expect(201);
+
+        expect(body.lecture).toMatchObject({ ...lectureFields, course: course.id });
+        // The video is really there, but its address does not work.
+        expect(uploadedFiles().map((file) => `uploads/${file}`)).toEqual([body.lecture.video]);
+        await api.get(`/${body.lecture.video}`).expect(404);
+    });
+
+    test("a normal user gets 403", async () => {
+        const course = await createCourse();
+
+        await postLecture(await tokenOf("user"), course.id).attach("file", ...video).expect(403);
+
+        expect(uploadedFiles()).toEqual([]);
+    });
+
+    test("an unknown course gets 404 and the video is deleted again", async () => {
+        await postLecture(await tokenOf("admin"), unknownId).attach("file", ...video).expect(404);
+
+        expect(uploadedFiles()).toEqual([]);
+    });
+});

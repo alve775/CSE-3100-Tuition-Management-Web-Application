@@ -1,2 +1,22 @@
+# Dependencies
 node_modules/
+
+# Environment files (keep the example tracked)
 .env
+.env.*
+!.env.example
+
+# User uploads (keep the empty folder tracked)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Build and test output
+dist/
+coverage/
+
+# Logs
+*.log
+
+# OS files and binaries
+.DS_Store
+*.exe

@@ -15,6 +15,13 @@
   .profile-info {
     text-align: left;
     margin-top: 15px;
+    overflow-wrap: anywhere;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
 
     p {
       margin-bottom: 10px;

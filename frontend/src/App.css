@@ -25,3 +25,13 @@ body {
     font-size: 16px;
   }
 }
+
+/* A short message in place of a page's content, such as "Loading..." */
+.page-message {
+  min-height: 50vh;
+  margin: 0;
+  padding: 80px 20px;
+  text-align: center;
+  font-size: 18px;
+  color: #666;
+}

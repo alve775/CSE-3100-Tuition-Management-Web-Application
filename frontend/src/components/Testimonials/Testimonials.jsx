@@ -1,4 +1,3 @@
-import React from "react";
 import "./testimonials.css";
 
 const Testimonials = () => {
@@ -43,7 +42,7 @@ const Testimonials = () => {
   return (
     <section className="testimonials">
       <h2>What our students say</h2>
-      <div className="testmonials-cards">
+      <div className="testimonials-cards">
         {testimonialsData.map((e) => (
           <div className="testimonial-card" key={e.id}>
             <div className="student-image">

@@ -1,5 +1,16 @@
 import {createTransport} from 'nodemailer'
 
+// People choose their own name, so it could contain HTML such as links or images.
+// Escaping makes the email show those characters as normal text.
+const escapeHtml = (text) => {
+    return text
+        .replaceAll("&", "&amp;") // must be first, or it would change the ones below
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+};
+
 const sendMail = async(email, subject, data) => {
     const transport = createTransport({
         host: "smtp.gmail.com",
@@ -51,8 +62,9 @@ const sendMail = async(email, subject, data) => {
 <body>
     <div class="container">
         <h1>OTP Verification</h1>
-        <p>Hello ${data.name} your (One-Time Password) for your account verification is.</p>
+        <p>Hello ${escapeHtml(data.name)} your (One-Time Password) for your account verification is.</p>
         <p class="otp">${data.otp}</p> 
+        <p>This code expires in ${data.expiresInMinutes} minutes.</p>
     </div>
 </body>
 </html>

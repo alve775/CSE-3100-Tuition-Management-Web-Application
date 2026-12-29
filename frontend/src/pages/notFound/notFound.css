@@ -1,0 +1,21 @@
+.not-found {
+  padding: 80px 20px;
+  text-align: center;
+  min-height: 55vh;
+
+  h2 {
+    font-size: 32px;
+    color: #8a4baf;
+    margin-bottom: 20px;
+  }
+
+  p {
+    color: #333;
+    margin-bottom: 30px;
+  }
+
+  a {
+    display: inline-block;
+    text-decoration: none;
+  }
+}
