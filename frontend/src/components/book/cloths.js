@@ -7,8 +7,7 @@ import sand from "../../assets/books/cover-sand.webp";
 import slate from "../../assets/books/cover-slate.webp";
 
 // The cloths a book can be bound in: the picture of the cover, and the same colour for CSS.
-// The first course gets the first cloth, and so on. The books in shelf.webp have
-// these colours in the same order, so do not change the order here.
+// The spine and cover share the same colour, including on a personal shelf.
 export const cloths = [
   { cover: green, color: "#0f3a2f" },
   { cover: ox, color: "#561a24" },

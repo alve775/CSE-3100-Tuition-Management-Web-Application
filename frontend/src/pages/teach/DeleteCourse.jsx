@@ -16,7 +16,7 @@ function whatIsDeleted(title, lessons) {
 }
 
 const DeleteCourse = ({ course, onDeleted }) => {
-  const { refreshCourses } = CoursesData();
+  const { refreshCourses, removeCourse } = CoursesData();
   const { refreshMyCourses } = MyCoursesData();
   const [busy, setBusy] = useState(false);
   // How many lessons and students the course has. While this is set, the question is open.
@@ -46,6 +46,7 @@ const DeleteCourse = ({ course, onDeleted }) => {
     try {
       const { message } = await api.delete(`/api/course/${course._id}`);
       toast.success(message);
+      removeCourse(course._id);
       onDeleted();
       refreshCourses();
       refreshMyCourses();

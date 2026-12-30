@@ -68,8 +68,17 @@ export const CoursesProvider = ({ children }) => {
     });
   };
 
+  // The server has confirmed the deletion. Don't leave a book on the shelf if
+  // refreshing the catalogue afterwards fails or takes a long time.
+  const removeCourse = (id) => {
+    revision.current++;
+    setLoading(false);
+    setCourses((old) => old.filter((course) => course._id !== id)
+      .map((course, index) => ({ ...course, cloth: clothFor(index) })));
+  };
+
   return (
-    <CoursesContext.Provider value={{ courses, loading, error, loadCourses, refreshCourses, rememberCourse }}>
+    <CoursesContext.Provider value={{ courses, loading, error, loadCourses, refreshCourses, rememberCourse, removeCourse }}>
       {children}
     </CoursesContext.Provider>
   );

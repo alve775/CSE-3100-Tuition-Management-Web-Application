@@ -359,6 +359,24 @@ describe("Deleting a course", () => {
     expect(axios.delete.mock.lastCall[0]).toBe("http://api.test/api/course/c1");
   });
 
+  it("removes the book from home even when the catalogue cannot refresh after deletion", async () => {
+    const user = openAs(ivy, "/teach/c1");
+    await user.click(await deleteButton());
+    await screen.findByRole("dialog");
+    answerGet({
+      ...answers,
+      "/api/course/all": networkError(),
+      "/api/teach/courses": { courses: [{ course: "c2", lessons: 0, students: 0 }] },
+    });
+    axios.delete.mockResolvedValue({ data: { message: "Course deleted" } });
+    await user.click(dialog().getByRole("button", { name: "Delete course" }));
+    await screen.findByRole("heading", { name: "Teach" });
+    await user.click(within(screen.getByRole("banner")).getByRole("link", { name: "Tuition" }));
+    const shelf = within(await screen.findByRole("region", { name: "Bookshelf" }));
+    expect(shelf.getByRole("link", { name: "Physics" })).toBeInTheDocument();
+    expect(shelf.queryByRole("link", { name: "Algebra" })).not.toBeInTheDocument();
+  });
+
   it("says why it did not work, and stays on the page", async () => {
     const user = openAs(ivy, "/teach/c1");
     await user.click(await deleteButton());

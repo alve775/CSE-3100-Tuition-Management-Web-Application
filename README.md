@@ -11,7 +11,7 @@ The repository name says "Tuition Management", but the tuition features are not 
 
 - Sign up with a 6-digit code (OTP) sent by email
 - Log in, log out, and see your name and email on the account page
-- A home page with the courses as books on a shelf. The shelf has room for the first 9 courses.
+- A bookshelf on the home page. Students see courses they joined and instructors see courses they teach. Visitors and admins see the full catalogue. Everyone can browse all courses.
 - A course list, and a page for each course with a list of its lessons. Both are open to everyone.
 - An About page
 - Take a course, watch its lessons, tick them off and see how far you are
@@ -206,12 +206,13 @@ If the server stops in the middle of an upload, half a file can stay in `server/
 
 Every course is shown as a clothbound book with gold lettering. These files are in `frontend/`:
 
-- **Colours and fonts:** the variables at the top of `src/App.css`. The fonts are npm packages, loaded in `src/main.jsx`. If you change the page background (`--wall`), also change `theme-color` in `index.html`. The wall in the picture of the shelf has the same colour, but it is part of the picture.
+- **Colours and fonts** are set at the top of `src/App.css`. The fonts are npm packages, loaded in `src/main.jsx`. If you change the page background (`--wall`), also change `theme-color` in `index.html`.
 - **Name of the site:** `siteName` in `src/config.js`, and the `<title>` in `index.html`.
-- **Cloth of a book:** `src/components/book/cloths.js`. It depends on the place of the course in the list: the first course gets the first cloth, and after the last cloth it starts again. Keep the order, because the books in the picture of the shelf have the same colours.
+- **Cloth colours** come from `src/components/book/cloths.js`. A course keeps its catalogue colour on personal shelves and covers.
+- **Shelf contents** come from `src/pages/home/useShelfCourses.js`. The same list supplies the books, the four featured courses and the first lesson preview. An empty list leaves the shelf bare. Longer shelves scroll horizontally by touch, keyboard or arrow buttons.
 - **Symbol on a book:** `src/components/book/symbols.js`. It looks for English and Bangla words such as "physics" or "গণিত", first in the title and then in the category. If nothing matches, the book gets a star. To add a word, put it in the list in small letters.
 
-A new course needs no design work. Its title and symbol are drawn on a picture of a blank book.
+Each course gets a separate spine in `src/components/book/Shelf.jsx`, styled in `shelf.css`. The book covers still use the rendered cloth images.
 
 ## API
 

@@ -1,39 +1,10 @@
-/* ---------- Shelf ---------- */
-
-.shelf {
-  position: relative;
-  aspect-ratio: 16 / 9;
-
-  img,
-  svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  text {
-    font-family: var(--display);
-    fill: currentColor;
-  }
-
-  a {
-    color: var(--foil);
-    transition: color 0.3s;
-
-    &:hover {
-      color: #fff3d0;
-    }
-  }
-}
-
 /* ---------- Closed book ---------- */
 
 .book-cover {
   position: relative;
 }
 
-/* The numbers come from the 3D scene, like those in shelfSlots.js */
+/* The inset matches the 3D-rendered cover images. */
 .book-cover-cloth {
   position: absolute;
   inset: 13.16% 17.12%;

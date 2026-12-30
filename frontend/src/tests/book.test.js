@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { coverTitleSize, fitSpineTitle } from "../components/book/fitTitle.js";
 import { goOnText, progressText } from "../components/book/progress.js";
-import { slots } from "../components/book/shelfSlots.js";
 import { symbolFor } from "../components/book/symbols.js";
 import { formatDuration, formatPrice } from "../format.js";
 
 describe("fitSpineTitle", () => {
-  const [spine] = slots;
+  const spine = { width: 100, height: 524 };
 
   it("keeps a short title whole, and makes a longer one smaller", () => {
     const short = fitSpineTitle("Physics", spine);

@@ -1,27 +1,20 @@
-/* The picture starts at the top of the window, so the header lies on top of it. */
 .hero {
-  position: relative;
-  /* As high as the picture. On wide screens that is too high, so there it is cut off. */
-  height: min(56.25vw, 25vw + 450px);
-  margin-top: calc(var(--header-height) * -1);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+  max-width: 1730px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 70px) var(--gutter) clamp(16px, 3vw, 56px);
+}
 
-  .shelf {
-    top: calc((100% - 56.25vw) * 0.4);
-  }
+.hero-copy {
+  max-width: 480px;
+  padding-bottom: 64px;
 
   h1 {
     text-wrap: wrap;
   }
-}
-
-.hero-copy {
-  position: absolute;
-  z-index: 1;
-  top: 22%;
-  /* In line with .container */
-  left: calc(max(0px, (100% - 1440px) / 2) + var(--gutter));
-  width: min(37%, 480px);
 
   p {
     max-width: 34ch;
@@ -30,31 +23,28 @@
   }
 }
 
-/* No room for the text next to the books, so it goes above them. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+
+  a:not(.btn) {
+    padding-block: 10px;
+  }
+}
+
 @media (max-width: 900px) {
   .hero {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    padding-top: calc(var(--header-height) + 20px);
-    background: linear-gradient(#d4d9d7 80%, var(--wall));
-
-    .shelf {
-      top: 0;
-      width: max(100%, 711px);
-      margin-top: -36px;
-      /* On a phone, move the picture so that the first books are in view. */
-      margin-left: min(0px, (100vw - 711px) * 0.62);
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 20px;
+    padding-bottom: 0;
   }
 
   .hero-copy {
-    position: relative;
-    top: 0;
-    left: 0;
-    width: auto;
     max-width: 560px;
-    padding: 0 var(--gutter);
+    padding-bottom: 0;
 
     p {
       margin: 14px 0 22px;

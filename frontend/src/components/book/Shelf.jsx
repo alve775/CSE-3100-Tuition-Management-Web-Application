@@ -1,46 +1,69 @@
+import { useId } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import shelf from "../../assets/books/shelf.webp";
 import BookSymbol from "./BookSymbol.jsx";
 import { fitSpineTitle } from "./fitTitle.js";
-import { slots } from "./shelfSlots.js";
 import { symbolFor } from "./symbols.js";
-import "./book.css";
+import { useShelfScroll } from "./useShelfScroll.js";
+import "./shelf.css";
 
-// A row of books. The picture has blank spines, and the titles are drawn on top of it.
-// Books without a course simply stay blank.
-//
-// It is hidden from screen readers and the Tab key. For them, the "Browse courses" link next
-// to the shelf leads to the same courses as a normal list.
-const Shelf = ({ courses }) => (
-  <div className="shelf" aria-hidden="true">
-    <img src={shelf} alt="" width="2240" height="1260" />
-    <svg viewBox="0 0 1600 900">
-      {courses.slice(0, slots.length).map((course, index) => {
-        const slot = slots[index];
-        const title = fitSpineTitle(course.title, slot);
+// The proportions of the cloth bindings repeat, but there is no limit on books.
+const bindings = [
+  [86, 454], [100, 524], [84, 480], [112, 544],
+  [78, 460], [92, 510], [82, 476], [100, 532],
+];
 
-        return (
-          <Link key={course._id} to={`/courses/${course._id}`} tabIndex={-1}>
-            <g transform={`matrix(${slot.matrix})`}>
-              <rect width={slot.width} height={slot.height} fill="transparent" />
-              <text
-                transform={`translate(${slot.width / 2} ${slot.height * 0.095}) rotate(90)`}
-                fontSize={title.size}
-                dominantBaseline="central"
+const Shelf = ({ courses }) => {
+  const id = useId();
+  const { trackRef, canGoBack, canGoForward, goBack, goForward } =
+    useShelfScroll(courses.map((course) => course._id).join(","));
+
+  return (
+    <div className={courses.length ? "shelf" : "shelf shelf-empty"}>
+      <div className="shelf-board" aria-hidden="true" />
+      <div className="shelf-track" ref={trackRef} id={id} role="region" aria-label="Bookshelf">
+        <div className="shelf-row">
+          {courses.map((course, index) => {
+            const [width, height] = bindings[index % bindings.length];
+            const title = fitSpineTitle(course.title, { width, height });
+            return (
+              <Link
+                key={course._id}
+                to={`/courses/${course._id}`}
+                className="spine"
+                style={{
+                  "--cloth": course.cloth.color,
+                  "--width": width,
+                  "--height": height,
+                  "--type-size": title.size,
+                }}
+                aria-label={course.title}
+                title={course.title}
               >
-                {title.text}
-              </text>
-              <g transform={`translate(${slot.width / 2} ${slot.height * 0.835}) scale(${Math.min(slot.width * 0.24, 20)})`}>
-                <BookSymbol name={symbolFor(course)} lineWidth={0.055} />
-              </g>
-            </g>
-          </Link>
-        );
-      })}
-    </svg>
-  </div>
-);
+                {index > 0 && <span className="spine-side" aria-hidden="true" />}
+                <span className="spine-title">{title.text}</span>
+                <svg viewBox="-1 -1 2 2" aria-hidden="true">
+                  <BookSymbol name={symbolFor(course)} lineWidth={0.06} />
+                </svg>
+              </Link>
+            );
+          })}
+          {courses.length === 1 && <span className="bookend" aria-hidden="true" />}
+        </div>
+      </div>
+      {(canGoBack || canGoForward) && (
+        <div className="shelf-controls">
+          <button type="button" disabled={!canGoBack} onClick={goBack} aria-controls={id} aria-label="Previous books">
+            <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M23 8H1m7-7L1 8l7 7" /></svg>
+          </button>
+          <button type="button" disabled={!canGoForward} onClick={goForward} aria-controls={id} aria-label="Next books">
+            <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h22m-7-7 7 7-7 7" /></svg>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 Shelf.propTypes = {
   courses: PropTypes.arrayOf(
@@ -48,6 +71,7 @@ Shelf.propTypes = {
       _id: PropTypes.string.isRequired,
       title: PropTypes.string.isRequired,
       category: PropTypes.string.isRequired,
+      cloth: PropTypes.shape({ color: PropTypes.string.isRequired }).isRequired,
     })
   ).isRequired,
 };

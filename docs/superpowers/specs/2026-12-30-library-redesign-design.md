@@ -27,8 +27,8 @@ course opens its book. This one idea carries the design, and everything around i
 
 ## How it is built
 
-- `shelf.webp` and `cover-*.webp` are blank 3D-rendered books. Titles and symbols are drawn on top from
-  the database, so a new course needs no design work.
+- The original shelf image has been replaced by individual CSS book spines so the shelf can
+  hold exactly the courses a person teaches or takes. The covers still use `cover-*.webp`.
 - The cloth depends on a course's place in the list. The symbol depends on words in its title or category.
 - `CoursesContext` loads the list once for all pages.
 - New public API route: `GET /api/course/:id/lectures` gives lesson titles and descriptions, never the video.
