@@ -1,42 +1,39 @@
-header {
+.site-header {
+  position: relative; /* stays above the picture on the home page */
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 20px;
-  background-color: #fff;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-  position: relative;
+  gap: 20px;
+  height: var(--header-height);
 
-  .logo {
-    font-size: 25px;
-    font-weight: 600;
-    color: #8a4baf;
-    white-space: nowrap;
+  .site-name {
+    font: 400 30px/1 var(--display);
+    text-decoration: none;
+  }
 
-    @media (max-width: 768px) {
-      font-size: 18px;
+  nav {
+    display: flex;
+    gap: clamp(16px, 3vw, 36px);
+  }
+
+  nav a {
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+
+    /* NavLink adds the class "active" to the link of the page you are on */
+    &:hover,
+    &.active {
+      border-color: currentColor;
     }
   }
 
-  .link {
-    display: flex;
-    gap: 2rem;
-
-    @media (max-width: 768px) {
-      gap: 0.5rem;
-      font-size: 15px;
-    }
-
-    a {
-      text-decoration: none;
-      color: #333;
-      transition: 0.3s;
-
-      &:hover {
-        color: #8a4baf;
-      }
+  @media (max-width: 760px) {
+    .site-name {
+      font-size: 26px;
     }
   }
 }

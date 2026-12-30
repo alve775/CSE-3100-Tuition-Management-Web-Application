@@ -1,35 +1,98 @@
-.profile {
-  background-color: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-  width: 30%;
-  margin: 185px auto;
+.account-page {
+  max-width: 1180px;
+  padding-top: clamp(12px, 2vw, 28px);
+  padding-bottom: clamp(72px, 8vw, 112px);
 
-  @media (max-width: 768px) {
-    padding: 10px;
-    width: 80%;
-    margin: 90px auto;
+  .paper {
+    display: grid;
+    /* minmax(0, ...) lets a very long name wrap instead of making the page wider */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
   }
 
-  .profile-info {
-    text-align: left;
-    margin-top: 15px;
-    overflow-wrap: anywhere;
+  .leaf-left .paper {
+    min-height: 560px;
+  }
 
-    button {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+  h2 {
+    font-size: clamp(36px, 3.6vw, 46px);
+  }
+
+  h2 + p {
+    max-width: 34ch;
+    margin: 20px 0 30px;
+  }
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bookplate {
+  position: relative; /* puts it on top of the endpaper */
+  justify-self: center;
+  width: min(100%, 380px);
+  padding: 34px 30px 36px;
+  border: 1px solid var(--green);
+  outline: 8px solid var(--paper); /* the edge of the label, outside the printed line */
+  background: var(--paper);
+  text-align: center;
+
+  h1 {
+    margin-bottom: 26px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--green);
+    font-size: 24px;
+    letter-spacing: 0;
+  }
+
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  dt {
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  .bookplate-name {
+    margin: 10px 0 26px;
+    font: 400 clamp(38px, 3.8vw, 48px)/1.1 var(--display);
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 760px) {
+  .account-page {
+    .leaf-left .paper {
+      min-height: 0;
+      padding: 44px 32px;
     }
 
-    p {
-      margin-bottom: 10px;
-      color: #333;
+    .leaf-right .paper {
+      padding-top: 36px;
+    }
 
-      strong {
-        color: #8a4baf;
-      }
+    .endpaper {
+      padding: 14px;
+    }
+  }
+
+  .bookplate {
+    padding: 26px 14px 28px;
+
+    .bookplate-name {
+      font-size: 34px;
     }
   }
 }

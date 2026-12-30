@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { describe, expect, test } from "vitest";
 import { Courses } from "../models/course.js";
+import { Lecture } from "../models/lecture.js";
 import { api, createUser, tokenFor, uploadedFiles } from "./helpers.js";
 
 const courseFields = {
@@ -19,6 +20,8 @@ const video = [Buffer.from("fake video"), { filename: "one.mp4", contentType: "v
 const textFile = [Buffer.from("text"), { filename: "notes.txt", contentType: "text/plain" }];
 
 const unknownId = new mongoose.Types.ObjectId();
+
+const createCourse = () => Courses.create({ ...courseFields, image: "uploads/images/a.png" });
 
 const tokenOf = async (role) => tokenFor(await createUser(role));
 
@@ -75,9 +78,68 @@ describe("opening a course", () => {
     });
 });
 
-describe("adding a lecture", () => {
-    const createCourse = () => Courses.create({ ...courseFields, image: "uploads/images/a.png" });
+describe("listing the lectures of a course", () => {
+    const createLecture = (course, title, day, _id) =>
+        Lecture.create({
+            _id,
+            title,
+            description: `About ${title}`,
+            video: "uploads/videos/secret.mp4",
+            course: course._id,
+            createdAt: new Date(`2026-01-0${day}`),
+        });
 
+    // None of these requests send a token, because the list is public.
+    test("everyone sees the lectures of this course, oldest first, without the video", async () => {
+        const course = await createCourse();
+        const otherCourse = await createCourse();
+        const third = await createLecture(course, "Third", 3);
+        const first = await createLecture(course, "First", 1);
+        const second = await createLecture(course, "Second", 2);
+        await createLecture(otherCourse, "Not here", 1);
+
+        const { body } = await api.get(`/api/course/${course.id}/lectures`).expect(200);
+
+        // toEqual also fails on extra keys, so this proves that "video" is not sent.
+        expect(body).toEqual({
+            lectures: [first, second, third].map(({ id, title, description }) => ({
+                _id: id,
+                title,
+                description,
+            })),
+        });
+    });
+
+    test("lectures with the same date are sorted by id", async () => {
+        const course = await createCourse();
+        await createLecture(course, "Second", 1, "65a1f0c2b3d4e5f607182902");
+        await createLecture(course, "First", 1, "65a1f0c2b3d4e5f607182901");
+
+        const { body } = await api.get(`/api/course/${course.id}/lectures`).expect(200);
+
+        expect(body.lectures.map(({ title }) => title)).toEqual(["First", "Second"]);
+    });
+
+    test("a course without lectures gets an empty list", async () => {
+        const course = await createCourse();
+
+        const { body } = await api.get(`/api/course/${course.id}/lectures`).expect(200);
+
+        expect(body).toEqual({ lectures: [] });
+    });
+
+    test("an unknown course gets 404", async () => {
+        const { body } = await api.get(`/api/course/${unknownId}/lectures`).expect(404);
+
+        expect(body).toEqual({ message: "No course with this id" });
+    });
+
+    test("a malformed id gets 400", async () => {
+        await api.get("/api/course/not-an-id/lectures").expect(400);
+    });
+});
+
+describe("adding a lecture", () => {
     test("an admin adds a lecture, and its video is not public", async () => {
         const course = await createCourse();
 

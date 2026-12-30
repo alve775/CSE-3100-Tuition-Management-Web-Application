@@ -11,13 +11,14 @@ The repository name says "Tuition Management", but the tuition features are not 
 
 - Sign up with a 6-digit code (OTP) sent by email
 - Log in, log out, and see your name and email on the account page
-- A course list with images, open to everyone
-- Home and About pages. The student reviews on the home page are sample text written in the code.
+- A home page with the courses as books on a shelf. The shelf has room for the first 9 courses.
+- A course list, and a page for each course with a list of its lessons. Both are open to everyone.
+- An About page
 - For admins, through the API only: create a course with an image, add a lecture video to a course, and list all users
 
 ## What is not built yet
 
-- **Watching lectures.** An admin can upload a lecture video, but no page or API route lists or plays lectures.
+- **Watching lectures.** An admin can upload a lecture video, and the course page lists the lesson titles, but no page or API route plays the video.
 - **Payments and enrolment.** A course has a price, but nobody can buy or join a course.
 - **An admin page.** Admin work is done with API requests, for example with `curl`.
 - **Editing or deleting** courses, lectures and users.
@@ -50,8 +51,11 @@ server/
 frontend/
   src/App.jsx     page addresses
   src/pages/      one folder per page
-  src/components/ header, footer, reviews, login state
-  src/config.js   address of the API
+  src/components/ header, footer, books, login state, course list
+  src/assets/     pictures of the blank books
+  src/App.css     colours, fonts and shared styles
+  src/config.js   address of the API, name of the site
+  src/format.js   how a price and a duration are written
   src/tests/      tests
 ```
 
@@ -177,7 +181,7 @@ curl -X POST http://localhost:5001/api/course/new \
 
 For a `.webp` picture, write `-F "file=@cover.webp;type=image/webp"`, because `curl` does not know that type.
 
-The answer is `{"message":"Course Created Successfully"}`, and the course is now on <http://localhost:5173/courses>. `price` and `duration` are plain numbers. The code does not set a currency or a unit of time.
+The answer is `{"message":"Course Created Successfully"}`, and the course is now on <http://localhost:5173/courses>. `price` and `duration` are plain numbers in the database. The website shows the price in taka and the duration in weeks, so this course says "৳ 500" and "12 weeks". A price of 0 says "Free". To change this, edit `frontend/src/format.js`.
 
 To add a lecture, use the course's `_id` from <http://localhost:5001/api/course/all>. Keep the `;type=video/mp4` part, because `curl` does not know video types either:
 
@@ -188,6 +192,19 @@ curl -X POST http://localhost:5001/api/course/PASTE_COURSE_ID_HERE \
   -F "description=Your first HTML page" \
   -F "file=@lesson.mp4;type=video/mp4"
 ```
+
+The website lists the lessons of a course in the order in which you added them.
+
+## Change the look
+
+Every course is shown as a clothbound book with gold lettering. These files are in `frontend/`:
+
+- **Colours and fonts:** the variables at the top of `src/App.css`. The fonts are npm packages, loaded in `src/main.jsx`. If you change the page background (`--wall`), also change `theme-color` in `index.html`. The wall in the picture of the shelf has the same colour, but it is part of the picture.
+- **Name of the site:** `siteName` in `src/config.js`, and the `<title>` in `index.html`.
+- **Cloth of a book:** `src/components/book/cloths.js`. It depends on the place of the course in the list: the first course gets the first cloth, and after the last cloth it starts again. Keep the order, because the books in the picture of the shelf have the same colours.
+- **Symbol on a book:** `src/components/book/symbols.js`. It looks for English and Bangla words such as "physics" or "গণিত", first in the title and then in the category. If nothing matches, the book gets a star. To add a word, put it in the list in small letters.
+
+A new course needs no design work. Its title and symbol are drawn on a picture of a blank book.
 
 ## API
 
@@ -203,6 +220,7 @@ curl -X POST http://localhost:5001/api/course/PASTE_COURSE_ID_HERE \
 | GET | `/api/user/all-user` | Admin | none | 200, 401, 403 |
 | GET | `/api/course/all` | Everyone | none | 200 |
 | GET | `/api/course/:id` | Everyone | none | 200, 400, 404 |
+| GET | `/api/course/:id/lectures` | Everyone | none | 200 with `lectures`: the `_id`, `title` and `description` of each, oldest first, 400, 404 |
 | POST | `/api/course/new` | Admin | Form: `title`, `description`, `category`, `createdBy`, `price`, `duration`, `file` (jpg, png or webp, up to 5 MB) | 201, 400, 401, 403, 413 file too large |
 | POST | `/api/course/:id` | Admin | Form: `title`, `description`, `file` (mp4 or webm, up to 500 MB) | 201, 400, 401, 403, 404, 413 file too large |
 | GET | `/uploads/images/:name` | Everyone | none | 200, 404 |
@@ -226,7 +244,7 @@ Errors are JSON with a `message`. When the data you sent is wrong, there is also
 - **Sign-up codes** have 6 digits, work once, and expire after 5 minutes. After 5 wrong tries you must register again. The database stores only a hash of the code.
 - **Passwords** are stored as bcrypt hashes, never as plain text.
 - **Login tokens** work for 15 days. Logging out only deletes the token from your browser.
-- **Lecture videos** are not public. Only course images can be opened by address.
+- **Lecture videos** are not public. Only course images can be opened by address. The titles and descriptions of lectures are public.
 - **Rate limits** slow down password guessing and email spam:
 
 | What | Limit |

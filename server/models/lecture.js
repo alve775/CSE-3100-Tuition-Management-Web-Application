@@ -17,6 +17,7 @@ const schema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Courses",
     required: true,
+    index: true, // every visit to a course page looks up lectures by course
   },
   createdAt: {
     type: Date,

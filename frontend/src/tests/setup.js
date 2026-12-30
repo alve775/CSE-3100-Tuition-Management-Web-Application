@@ -6,6 +6,8 @@ import { afterEach, beforeEach, vi } from "vitest";
 
 // jsdom has no matchMedia, but react-hot-toast calls it when it shows a message.
 window.matchMedia = () => ({ matches: false });
+// It has no scrolling either, and ScrollToTop.jsx uses it.
+window.scrollTo = () => {};
 
 beforeEach(() => {
   localStorage.clear();

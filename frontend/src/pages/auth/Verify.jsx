@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import "./auth.css"
 import { Link, useNavigate } from 'react-router-dom'
+import AuthPage from './AuthPage.jsx'
 import { UserData } from '../../components/context/UserContext.jsx'
 
 const Verify = () => {
@@ -19,14 +19,15 @@ const Verify = () => {
   }
 
   return (
-    <div className="auth-page">
-        <div className="auth-form">
-            <h2>Verify Account</h2>
-            {hasActivationToken ? (
+    <AuthPage title="Confirm your email">
+        {hasActivationToken ? (
+            <>
+                <p>We sent six digits to your email. Write them here.</p>
                 <form onSubmit={submitHandler}>
-                    <label htmlFor='otp'>Verification Code</label>
+                    <label htmlFor='otp'>Code</label>
                     <input
                         id='otp'
+                        className='code-input'
                         type='text'
                         inputMode='numeric'
                         autoComplete='one-time-code'
@@ -37,28 +38,26 @@ const Verify = () => {
                         onChange={(e) => setOtp(e.target.value)}
                         required
                     />
-                    <button type='submit' className='common-btn' disabled={btnLoading}>
-                        {btnLoading ? "Please wait..." : "Verify"}
+                    <button type='submit' className='btn' disabled={btnLoading}>
+                        {btnLoading ? "Please wait..." : "Confirm"}
                     </button>
                 </form>
-            ) : (
                 <p>
-                    There is no account waiting to be verified in this browser.
-                    Please <Link to='/register'>register</Link> first and we will
-                    email you a code.
+                    No code, or is it too old?{" "}
+                    <Link to='/register'>Create account</Link> again
                 </p>
-            )}
-            {hasActivationToken && (
-                <p>
-                    Code expired or not received?{" "}
-                    <Link to='/register'>Register again</Link>
-                </p>
-            )}
+            </>
+        ) : (
             <p>
-                Go to <Link to='/login'>Login</Link> Page
+                No account is waiting to be confirmed in this browser.{" "}
+                <Link to='/register'>Create account</Link> first, and we will
+                email you a code.
             </p>
-        </div>
-    </div>
+        )}
+        <p>
+            Already confirmed? <Link to='/login'>Log in</Link>
+        </p>
+    </AuthPage>
   )
 }
 

@@ -7,31 +7,33 @@ describe("Routes", () => {
   it("/account sends a logged-out visitor to the login page", async () => {
     openApp("/account");
 
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/login");
   });
 
-  it("/account shows the profile, and Logout logs the user out", async () => {
+  it("/account shows the profile, and Log out logs the user out", async () => {
     localStorage.setItem("token", "saved-token");
-    axios.get.mockResolvedValue({ data: { user: ann } });
+    axios.get.mockImplementation(async (url) =>
+      url.endsWith("/api/user/me") ? { data: { user: ann } } : { data: { courses: [] } }
+    );
     const user = openApp("/account");
 
-    expect(await screen.findByText("Name - Ann")).toBeInTheDocument();
-    expect(screen.getByText("Email - ann@example.com")).toBeInTheDocument();
+    expect(await screen.findByText("Ann")).toBeInTheDocument();
+    expect(screen.getByText("ann@example.com")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Logout" }));
+    await user.click(screen.getByRole("button", { name: "Log out" }));
 
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     const header = within(screen.getByRole("banner"));
-    expect(header.getByRole("link", { name: "Login" })).toBeInTheDocument();
+    expect(header.getByRole("link", { name: "Log in" })).toBeInTheDocument();
     expect(localStorage.getItem("token")).toBeNull();
   });
 
   it("an unknown URL shows the 404 page with a link home", async () => {
     const user = openApp("/no/such/page");
-    expect(screen.getByRole("heading", { name: /404/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This page is missing" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "Go to Home" }));
-    expect(await screen.findByRole("heading", { name: "Welcome!" })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Go to the home page" }));
+    expect(await screen.findByRole("heading", { name: "Take one subject and learn it properly." })).toBeInTheDocument();
   });
 });

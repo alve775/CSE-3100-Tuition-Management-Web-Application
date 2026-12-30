@@ -1,34 +1,47 @@
 import "./account.css";
-import { IoMdLogOut } from "react-icons/io";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import Endpaper from "../auth/Endpaper.jsx";
+import OpenBook from "../../components/book/OpenBook.jsx";
 import { UserData } from "../../components/context/UserContext.jsx";
+import { usePageTitle } from "../../usePageTitle.js";
 
 // App.jsx only shows this page to logged-in users, so "user" is always set here.
 const Account = () => {
   const { user, logoutUser } = UserData();
   const navigate = useNavigate();
+  usePageTitle("Account");
 
   return (
-    <div className="profile">
-      <h2>My Profile</h2>
-      <div className="profile-info">
-        <p>
-          <strong>Name - {user.name}</strong>
-        </p>
-
-        <p>
-          <strong>Email - {user.email}</strong>
-        </p>
-
-        <button
-          onClick={() => logoutUser(navigate)}
-          className="common-btn"
-          style={{ background: "red" }}
-        >
-          <IoMdLogOut />
-          Logout
-        </button>
-      </div>
+    <div className="container account-page">
+      <OpenBook
+        left={
+          <>
+            <Endpaper />
+            {/* The label with the owner's name that readers glue inside a cover */}
+            <div className="bookplate">
+              <h1>Account</h1>
+              <dl>
+                <dt>This library card belongs to</dt>
+                <dd className="bookplate-name">{user.name}</dd>
+                <dt>Email</dt>
+                <dd>{user.email}</dd>
+              </dl>
+            </div>
+          </>
+        }
+        right={
+          <>
+            <h2>Back to the shelf</h2>
+            <p>Pick a course, or log out if other people use this device.</p>
+            <div className="account-actions">
+              <Link to="/courses" className="btn">Browse courses</Link>
+              <button type="button" className="btn btn-plain" onClick={() => logoutUser(navigate)}>
+                Log out
+              </button>
+            </div>
+          </>
+        }
+      />
     </div>
   );
 };

@@ -148,7 +148,11 @@ export const UserContextProvider = ({ children }) => {
       }}
     >
       {children}
-      <Toaster />
+      <Toaster
+        toastOptions={{
+          style: { background: "var(--paper)", color: "var(--ink)", borderRadius: 2 },
+        }}
+      />
     </UserContext.Provider>
   );
 };

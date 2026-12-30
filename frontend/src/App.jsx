@@ -8,8 +8,11 @@ import Footer from './components/footer/Footer.jsx'
 import About from './pages/about/About.jsx'
 import Account from './pages/account/Account.jsx'
 import Courses from './pages/courses/Courses.jsx'
+import Course from './pages/course/Course.jsx'
 import NotFound from './pages/notFound/NotFound.jsx'
 import { UserData } from './components/context/UserContext.jsx'
+import { CoursesProvider } from './components/context/CoursesContext.jsx'
+import ScrollToTop from './components/ScrollToTop.jsx'
 
 const App = () => {
   const { isAuth, loading } = UserData();
@@ -30,19 +33,25 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <Header />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/courses" element={<Courses />} />
-        <Route path="/account" element={onlyLoggedIn(<Account />)} />
-        <Route path="/login" element={onlyLoggedOut(<Login />)} />
-        <Route path="/register" element={onlyLoggedOut(<Register />)} />
-        <Route path="/verify" element={<Verify />} />
-        {/* "*" matches every URL that no route above matches */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Footer />
+      <ScrollToTop />
+      <CoursesProvider>
+        <Header />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<Course />} />
+            <Route path="/account" element={onlyLoggedIn(<Account />)} />
+            <Route path="/login" element={onlyLoggedOut(<Login />)} />
+            <Route path="/register" element={onlyLoggedOut(<Register />)} />
+            <Route path="/verify" element={<Verify />} />
+            {/* "*" matches every URL that no route above matches */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </CoursesProvider>
     </BrowserRouter>
   )
 }

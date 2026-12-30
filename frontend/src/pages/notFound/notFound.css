@@ -1,21 +1,41 @@
 .not-found {
-  padding: 80px 20px;
-  text-align: center;
-  min-height: 55vh;
+  padding-top: clamp(16px, 2vw, 32px);
+  padding-bottom: clamp(80px, 10vw, 130px);
 
-  h2 {
-    font-size: 32px;
-    color: #8a4baf;
-    margin-bottom: 20px;
+  .paper {
+    min-height: clamp(420px, 42vw, 580px);
   }
 
-  p {
-    color: #333;
-    margin-bottom: 30px;
+  h1 {
+    font-size: clamp(38px, 4.6vw, 60px);
   }
 
-  a {
-    display: inline-block;
-    text-decoration: none;
+  h1 + p {
+    margin: 22px 0 32px;
+  }
+
+  /* Narrower on small phones, so that the text stays on one line */
+  .btn {
+    padding-inline: clamp(16px, 5vw, 26px);
+  }
+}
+
+/* In the bottom corner, where a book has its page number */
+.not-found-number {
+  position: absolute;
+  right: clamp(28px, 5.4vw, 76px);
+  bottom: clamp(28px, 4vw, 52px);
+}
+
+/* The pages stand below each other here, see book.css */
+@media (max-width: 760px) {
+  .not-found {
+    .leaf-left .paper {
+      min-height: 0;
+    }
+
+    .leaf-right .paper {
+      min-height: 240px;
+    }
   }
 }

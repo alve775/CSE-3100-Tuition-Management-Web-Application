@@ -58,7 +58,7 @@ const register = TryCatch(async(req, res) => {
     try {
         await sendMail(
             pendingUser.email,
-            "E-Learning",
+            "Confirm your email",
             {
                 name: pendingUser.name,
                 otp,

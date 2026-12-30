@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- An open book on the site's purple -->
-  <rect width="32" height="32" rx="7" fill="#8a4baf" />
-  <path fill="#fff" d="M15 10.5 C12.5 8.5 9 8 5 8 V22 C9 22 12.5 22.5 15 24.5 Z" />
-  <path fill="#fff" d="M17 10.5 C19.5 8.5 23 8 27 8 V22 C23 22 19.5 22.5 17 24.5 Z" />
+  <!-- A closed book in green cloth, with a gold line along the spine and a gold T.
+       The shapes sit on even numbers, so the edges stay sharp at 16 pixels. -->
+  <rect x="2" width="28" height="32" rx="2" fill="#0f3a2f" />
+  <path fill="#dcc48e" d="M6 0h2v32H6zM12 8h12v6h-2l-1-2h-1v10h2v2h-8v-2h2V12h-1l-1 2h-2z" />
 </svg>

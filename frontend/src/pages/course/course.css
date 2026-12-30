@@ -1,0 +1,88 @@
+.course-page {
+  padding-top: clamp(8px, 1.5vw, 20px);
+  padding-bottom: clamp(80px, 10vw, 130px);
+
+  .back-link {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  .open-book {
+    margin-top: 20px;
+  }
+
+  h1 {
+    font-size: clamp(38px, 4.2vw, 54px);
+  }
+
+  .long-title {
+    font-size: clamp(32px, 3.2vw, 42px);
+    line-height: 1.12;
+  }
+
+  h2 {
+    margin-bottom: 18px;
+    font-size: clamp(28px, 2.6vw, 34px);
+  }
+
+  dl {
+    margin: 28px 0;
+    border-bottom: 1px solid var(--line);
+
+    div {
+      display: flex;
+      gap: 20px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  dt {
+    flex: 0 0 5.5em;
+    color: var(--soft);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .course-description {
+    white-space: pre-line; /* keeps the line breaks the teacher typed */
+  }
+
+  .btn {
+    margin-top: 32px;
+  }
+
+  .plate {
+    width: 100%;
+    margin-top: 40px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  /* Side by side, the pages are at least as high as those of a real book. */
+  @media (min-width: 761px) {
+    .paper {
+      min-height: min(56vw, 720px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .leaf-right .paper {
+      padding-top: 24px;
+    }
+  }
+}
+
+.course-message {
+  min-height: 60vh;
+  padding-top: clamp(28px, 4vw, 56px);
+  padding-bottom: 80px;
+
+  p {
+    max-width: 56ch;
+    margin: 20px 0 28px;
+    color: var(--soft);
+  }
+}

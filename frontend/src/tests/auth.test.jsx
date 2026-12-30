@@ -8,7 +8,7 @@ describe("Register", () => {
     await user.type(screen.getByLabelText("Name"), "Ann");
     await user.type(screen.getByLabelText("Email"), "ann@example.com");
     await user.type(screen.getByLabelText("Password"), "password1");
-    await user.click(screen.getByRole("button", { name: "Register" }));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
   }
 
   it("sends the form, stores the activation token and opens the verify page", async () => {
@@ -18,7 +18,7 @@ describe("Register", () => {
     const user = openApp("/register");
     await fillInAndSubmit(user);
 
-    expect(await screen.findByLabelText("Verification Code")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Code")).toBeInTheDocument();
     expect(window.location.pathname).toBe("/verify");
     expect(localStorage.getItem("activationToken")).toBe("activation-abc");
     expect(axios.post).toHaveBeenCalledWith("http://api.test/api/user/register", {
@@ -44,10 +44,10 @@ describe("Verify", () => {
     localStorage.setItem("activationToken", "activation-abc");
     axios.post.mockResolvedValue({ data: { message: "User registered successfully" } });
     const user = openApp("/verify");
-    await user.type(screen.getByLabelText("Verification Code"), "012345");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.type(screen.getByLabelText("Code"), "012345");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
 
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     // The quotes matter: as a number, 012345 would become 12345.
     expect(axios.post).toHaveBeenCalledWith("http://api.test/api/user/verify", {
       otp: "012345",
@@ -61,22 +61,25 @@ describe("Verify", () => {
       "This code has expired or was already used. Please log in or register again.";
     axios.post.mockRejectedValue(serverError(400, message));
     const user = openApp("/verify");
-    await user.type(screen.getByLabelText("Verification Code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.type(screen.getByLabelText("Code"), "123456");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
     expect(await screen.findByText(message)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "Register again" }));
-    expect(await screen.findByRole("heading", { name: "Register" })).toBeInTheDocument();
+    // Only in the page itself, because the footer has a link with this name too
+    const page = within(screen.getByRole("main"));
+    await user.click(page.getByRole("link", { name: "Create account" }));
+    expect(await screen.findByRole("heading", { name: "Create account" })).toBeInTheDocument();
   });
 
   it("links to the register page when there is no activation token", async () => {
     const user = openApp("/verify");
-    expect(screen.queryByLabelText("Verification Code")).not.toBeInTheDocument();
-    // The message on this page already has a register link, so one is enough.
-    expect(screen.queryByRole("link", { name: "Register again" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Code")).not.toBeInTheDocument();
+    expect(screen.getByText(/no account is waiting to be confirmed/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "register" }));
-    expect(await screen.findByRole("heading", { name: "Register" })).toBeInTheDocument();
+    // getByRole also fails if there is more than one such link. One is enough.
+    const page = within(screen.getByRole("main"));
+    await user.click(page.getByRole("link", { name: "Create account" }));
+    expect(await screen.findByRole("heading", { name: "Create account" })).toBeInTheDocument();
   });
 });
 
@@ -84,7 +87,7 @@ describe("Login", () => {
   async function fillInAndSubmit(user) {
     await user.type(screen.getByLabelText("Email"), "ann@example.com");
     await user.type(screen.getByLabelText("Password"), "password1");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.click(screen.getByRole("button", { name: "Log in" }));
   }
 
   it("stores the token and shows Account in the header", async () => {
@@ -96,7 +99,7 @@ describe("Login", () => {
 
     const header = within(screen.getByRole("banner"));
     expect(await header.findByRole("link", { name: "Account" })).toBeInTheDocument();
-    expect(header.queryByRole("link", { name: "Login" })).not.toBeInTheDocument();
+    expect(header.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
     expect(localStorage.getItem("token")).toBe("login-token");
     expect(axios.post).toHaveBeenCalledWith("http://api.test/api/user/login", {
       email: "ann@example.com",

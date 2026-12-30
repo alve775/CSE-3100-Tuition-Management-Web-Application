@@ -1,0 +1,21 @@
+/* Without this, a thin line of the white page shows around the endpaper. */
+.paper:has(> .endpaper) {
+  background: var(--green);
+}
+
+/* Fills the page it is on, up to the edges. */
+.endpaper {
+  position: absolute;
+  inset: 0;
+  padding: 22px;
+  background: var(--green);
+  color: var(--foil);
+
+  /* Two thin gold lines, like those on the spines */
+  svg {
+    display: block;
+    border: 1px solid;
+    outline: 1px solid;
+    outline-offset: 5px;
+  }
+}

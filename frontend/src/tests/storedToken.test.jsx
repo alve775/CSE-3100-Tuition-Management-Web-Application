@@ -3,6 +3,14 @@ import axios from "axios";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ann, networkError, openApp, serverError } from "./helpers.jsx";
 
+// Answers the request for the user. The app also asks for the courses when it
+// opens, and gets an empty list.
+function answerUserRequest(answer) {
+  axios.get.mockImplementation(async (url) =>
+    url.endsWith("/api/user/me") ? answer() : { data: { courses: [] } }
+  );
+}
+
 // The app was used before, so a token is already saved when it opens.
 describe("Stored token", () => {
   beforeEach(() => {
@@ -10,7 +18,7 @@ describe("Stored token", () => {
   });
 
   it("logs the user in when the server accepts it", async () => {
-    axios.get.mockResolvedValue({ data: { user: ann } });
+    answerUserRequest(() => ({ data: { user: ann } }));
     openApp("/");
 
     expect(await screen.findByRole("link", { name: "Account" })).toBeInTheDocument();
@@ -20,16 +28,16 @@ describe("Stored token", () => {
   });
 
   it("is removed when the server rejects it with 401", async () => {
-    axios.get.mockRejectedValue(serverError(401, "Please Login"));
+    answerUserRequest(() => Promise.reject(serverError(401, "Please Login")));
     openApp("/");
 
-    // The Login link appears once the check is finished.
-    expect(await screen.findByRole("link", { name: "Login" })).toBeInTheDocument();
+    // The "Log in" link appears once the check is finished.
+    expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
     expect(localStorage.getItem("token")).toBeNull();
   });
 
   it("is kept when the network fails", async () => {
-    axios.get.mockRejectedValue(networkError());
+    answerUserRequest(() => Promise.reject(networkError()));
     openApp("/");
 
     expect(await screen.findByText(/cannot reach the server/i)).toBeInTheDocument();
@@ -37,7 +45,7 @@ describe("Stored token", () => {
   });
 
   it("is kept when the server has a problem (500)", async () => {
-    axios.get.mockRejectedValue(serverError(500, "Database is down"));
+    answerUserRequest(() => Promise.reject(serverError(500, "Database is down")));
     openApp("/");
 
     expect(await screen.findByText("Database is down")).toBeInTheDocument();
