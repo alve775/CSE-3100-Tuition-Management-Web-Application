@@ -1,0 +1,45 @@
+/* The closed book on the left, the form on its sheet of paper on the right */
+.course-form {
+  display: grid;
+  grid-template-columns: min(28%, 300px) minmax(0, 680px);
+  justify-content: space-between;
+  align-items: start;
+  gap: 40px clamp(36px, 6vw, 88px);
+  margin-top: 36px;
+
+  .btn {
+    margin-top: 8px;
+  }
+}
+
+.course-form-cover {
+  position: sticky; /* stays in view next to a long form */
+  top: 36px;
+  z-index: -1; /* the empty wall in the picture lies behind the heading and the form */
+
+  /* The picture has empty wall around the book. This lets the book itself fill the column.
+     The numbers are those of .book-cover-cloth in book.css, turned into this width. */
+  .book-cover {
+    margin: -25.5% -26% -25.5%;
+  }
+}
+
+.present-picture {
+  width: 180px;
+  margin: 8px 0 14px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+@media (max-width: 760px) {
+  .course-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .course-form-cover {
+    position: static;
+    width: 100%;
+    max-width: 144px; /* with the wall around it, the picture is 220px wide */
+    margin: 0 auto;
+  }
+}

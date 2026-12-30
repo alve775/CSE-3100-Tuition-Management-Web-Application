@@ -5,6 +5,16 @@ import App from "../App.jsx";
 import { UserContextProvider } from "../components/context/UserContext.jsx";
 
 export const ann = { _id: "u1", name: "Ann", email: "ann@example.com", role: "user" };
+export const ivy = { _id: "u2", name: "Ivy", email: "ivy@example.com", role: "instructor" };
+export const adam = { _id: "u3", name: "Adam", email: "adam@example.com", role: "admin" };
+
+// Makes this person logged in when the app opens. It saves a token, and gives back the answers
+// that the app then asks for. Put your own answers behind it to replace one of them:
+//   answerGet({ ...asUser(ivy), "/api/course/all": { courses: [algebra] } })
+export function asUser(person) {
+  localStorage.setItem("token", "saved-token");
+  return { "/api/user/me": { user: person }, "/api/my/courses": { courses: [] } };
+}
 
 // Opens the whole app at the given URL, the same way main.jsx does.
 // Returns a pretend user who can type and click.
@@ -19,8 +29,9 @@ export function openApp(url) {
 }
 
 // The error axios throws when the server answers with a status like 400 or 500.
-export function serverError(status, message) {
-  const response = { status, data: { message } };
+// "errors" is the list for wrong fields: [{ field: "title", message: "Title is required" }]
+export function serverError(status, message, errors) {
+  const response = { status, data: { message, errors } };
   return new AxiosError("Request failed", undefined, undefined, undefined, response);
 }
 

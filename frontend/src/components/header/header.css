@@ -35,5 +35,15 @@
     .site-name {
       font-size: 26px;
     }
+
+    .not-on-phones {
+      display: none;
+    }
+  }
+
+  @media (max-width: 370px) {
+    .not-on-small-phones {
+      display: none;
+    }
   }
 }

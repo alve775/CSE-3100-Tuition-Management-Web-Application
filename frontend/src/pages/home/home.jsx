@@ -4,12 +4,14 @@ import CourseVolume from "../../components/book/CourseVolume.jsx";
 import LessonList from "../../components/book/LessonList.jsx";
 import OpenBook from "../../components/book/OpenBook.jsx";
 import Shelf from "../../components/book/Shelf.jsx";
+import { useLessons } from "../../components/book/useLessons.js";
 import { CoursesData } from "../../components/context/CoursesContext.jsx";
 import { usePageTitle } from "../../usePageTitle.js";
 
 const Home = () => {
   const { courses } = CoursesData();
   const [firstCourse] = courses;
+  const { lessons, failed } = useLessons(firstCourse?._id);
   usePageTitle();
 
   return (
@@ -47,7 +49,7 @@ const Home = () => {
                   <Link to={`/courses/${firstCourse._id}`} className="btn">Open this course</Link>
                 </>
               }
-              right={<LessonList courseId={firstCourse._id} limit={8} />}
+              right={<LessonList lessons={lessons} failed={failed} limit={8} />}
             />
           </section>
         </>

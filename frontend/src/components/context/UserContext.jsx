@@ -1,32 +1,23 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, startTransition, useContext, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import { api, getErrorMessage, whenLoginEnds } from "../../api.js";
 import { server } from "../../config.js";
+import { cancelLessonSaves } from "../../pages/teach/lessonSaves.js";
 
 const UserContext = createContext();
-
-// Turns a failed request into a message we can show to the user.
-function getErrorMessage(error) {
-  // The server replied with an error, for example "Wrong password"
-  if (error.response?.data?.message) {
-    return error.response.data.message;
-  }
-  // There was no reply at all
-  if (error.code === "ERR_NETWORK") {
-    return "Cannot reach the server. Check your connection and try again.";
-  }
-  return "Something went wrong. Please try again.";
-}
 
 export const UserContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
 
   const isAuth = user !== null;
 
-  async function loginUser(email, password, navigate) {
+  // This does not change the page. App.jsx does, as soon as there is a user.
+  async function loginUser(email, password) {
     setBtnLoading(true);
     try {
       const { data } = await axios.post(`${server}/api/user/login`, {
@@ -35,9 +26,9 @@ export const UserContextProvider = ({ children }) => {
       });
 
       localStorage.setItem("token", data.token);
+      setSignedOutElsewhere(false);
       setUser(data.user);
       toast.success(data.message);
-      navigate("/");
     } catch (error) {
       toast.error(getErrorMessage(error));
     } finally {
@@ -85,10 +76,26 @@ export const UserContextProvider = ({ children }) => {
   }
 
   function logoutUser(navigate) {
+    cancelLessonSaves();
+    localStorage.removeItem("token");
+    toast.success("Logged out");
+    // React Router changes the page in a transition. In one too, the user is gone in the same
+    // moment as the page. Otherwise the old page would first notice that nobody is logged in,
+    // and the next person to log in here would be sent back to it.
+    startTransition(() => setUser(null));
+    navigate("/login");
+  }
+
+  // The server does not accept the token any more, for example because it is too old.
+  function endLogin(error, token) {
+    // True if the user logged out, or in again, while we were waiting for the reply.
+    // The reply is then about an old token, so we ignore it.
+    if (!token || localStorage.getItem("token") !== token) return;
+
+    cancelLessonSaves();
     localStorage.removeItem("token");
     setUser(null);
-    toast.success("Logged out");
-    navigate("/login");
+    toast.error(getErrorMessage(error), { id: "login-ended" });
   }
 
   // Loads the user who belongs to the token saved by an earlier login.
@@ -99,38 +106,42 @@ export const UserContextProvider = ({ children }) => {
       return;
     }
 
-    // True if the user logged in or out while we were waiting for the reply.
-    // The reply is then about an old token, so we ignore it.
+    // True if the user logged in or out while we were waiting. The reply is then about an old
+    // token, so we ignore it. Also true after a 401: endLogin has already dealt with that.
     const tokenChanged = () => localStorage.getItem("token") !== token;
 
     try {
-      const { data } = await axios.get(`${server}/api/user/me`, {
-        headers: { token },
-      });
+      const data = await api.get("/api/user/me");
 
       if (!tokenChanged()) {
         setUser(data.user);
       }
     } catch (error) {
-      if (tokenChanged()) return;
-
-      const status = error.response?.status;
-      if (status === 401 || status === 403) {
-        // The server rejected the token, so it is no use any more
-        localStorage.removeItem("token");
-        setUser(null);
-      } else {
-        // The token may still be good, so keep it for the next try.
-        // The id stops the same message from showing twice.
+      // The token may still be good, so keep it for the next try.
+      // The id stops the same message from showing twice.
+      if (!tokenChanged()) {
         toast.error(getErrorMessage(error), { id: "fetch-user" });
       }
     } finally {
-      setLoading(false);
+      if (!tokenChanged() || !localStorage.getItem("token")) setLoading(false);
     }
   }
 
   useEffect(() => {
+    whenLoginEnds(endLogin);
     fetchUser();
+
+    // Another tab can replace the login while this tab still shows private pages.
+    function syncLogin(event) {
+      if (event.key !== "token" && event.key !== null) return;
+      cancelLessonSaves();
+      setSignedOutElsewhere(!localStorage.getItem("token"));
+      setUser(null);
+      setLoading(true);
+      fetchUser();
+    }
+    window.addEventListener("storage", syncLogin);
+    return () => window.removeEventListener("storage", syncLogin);
   }, []);
 
   return (
@@ -138,6 +149,7 @@ export const UserContextProvider = ({ children }) => {
       value={{
         user,
         isAuth,
+        signedOutElsewhere,
         loading,
         btnLoading,
         loginUser,

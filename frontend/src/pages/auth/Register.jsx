@@ -17,7 +17,7 @@ const Register = () => {
 
   return (
     <AuthPage title="Create account">
-        <form onSubmit={submitHandler}>
+        <form className='form' onSubmit={submitHandler}>
             <label htmlFor='name'>Name</label>
             <input
                 id='name'

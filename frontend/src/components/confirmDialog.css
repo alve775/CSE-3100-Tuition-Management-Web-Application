@@ -1,0 +1,28 @@
+/* A slip of paper, bound in cloth like the books */
+.confirm-dialog {
+  width: min(500px, 100% - 2 * var(--gutter));
+  padding: clamp(28px, 5vw, 40px) clamp(22px, 5vw, 40px);
+  border: 7px solid var(--cloth);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--sans);
+  overflow-wrap: anywhere; /* a very long title must not stick out */
+
+  &::backdrop {
+    background: rgb(20 33 28 / 45%);
+  }
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: clamp(28px, 4vw, 34px);
+    line-height: 1.12;
+  }
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}

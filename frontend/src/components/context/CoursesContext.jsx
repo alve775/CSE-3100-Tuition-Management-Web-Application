@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { server } from "../../config.js";
@@ -10,40 +10,66 @@ const CoursesContext = createContext();
 // one. Without a text here, that single course would break every page.
 const emptyCourse = { title: "Untitled", description: "", category: "Other", createdBy: "" };
 
-// Loads the course list once and shares it with every page,
-// so moving between pages does not load it again.
+async function fetchCourses() {
+  const { data } = await axios.get(`${server}/api/course/all`);
+  if (!data.courses) throw new Error("The answer has no course list");
+  // The cloth depends on the place in the full list, so a course looks the same on every
+  // page and neighbours on the shelf never have the same colour.
+  return data.courses.map((course, index) => ({ ...emptyCourse, ...course, cloth: clothFor(index) }));
+}
+
+// Share the catalogue across pages. A newer request or a save supersedes older replies.
 export const CoursesProvider = ({ children }) => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const revision = useRef(0);
 
   // useCallback keeps this the same function on every render,
   // so the effect below runs once and not after each render.
-  const loadCourses = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const requestCourses = useCallback(async (quiet) => {
+    const request = ++revision.current;
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
-      const { data } = await axios.get(`${server}/api/course/all`);
-      if (!data.courses) throw new Error("The answer has no course list");
-      // The cloth depends on the place in the full list, so a course looks the same on every
-      // page and neighbours on the shelf never have the same colour.
-      setCourses(
-        data.courses.map((course, index) => ({ ...emptyCourse, ...course, cloth: clothFor(index) }))
-      );
+      const next = await fetchCourses();
+      if (request !== revision.current) return;
+      setCourses(next);
+      setError("");
     } catch (error) {
-      // There is no response when the server is not running.
-      setError(error.response?.data?.message || "Please check your connection.");
+      if (!quiet && request === revision.current) {
+        setError(error.response?.data?.message || "Please check your connection.");
+      }
     } finally {
-      setLoading(false);
+      if (request === revision.current) setLoading(false);
     }
   }, []);
+
+  const loadCourses = useCallback(() => requestCourses(false), [requestCourses]);
+  // A background refresh keeps the existing catalogue visible, even on a network error.
+  const refreshCourses = useCallback(() => requestCourses(true), [requestCourses]);
 
   useEffect(() => {
     loadCourses();
   }, [loadCourses]);
 
+  // A successful save already returns the whole course. A second network request
+  // could fail and leave the teacher looking at a missing course.
+  const rememberCourse = (saved) => {
+    revision.current++;
+    setLoading(false);
+    setError("");
+    setCourses((old) => {
+      const index = old.findIndex((course) => course._id === saved._id);
+      if (index < 0) return [...old, { ...saved, cloth: clothFor(old.length) }];
+      return old.map((course, i) => i === index ? { ...saved, cloth: course.cloth } : course);
+    });
+  };
+
   return (
-    <CoursesContext.Provider value={{ courses, loading, error, loadCourses }}>
+    <CoursesContext.Provider value={{ courses, loading, error, loadCourses, refreshCourses, rememberCourse }}>
       {children}
     </CoursesContext.Provider>
   );

@@ -24,6 +24,40 @@
   }
 }
 
+.account-contents {
+  margin: 0 0 44px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  a {
+    display: block;
+    padding: 12px 0 14px;
+    font-size: 20px;
+    line-height: 1.5;
+    text-decoration: none;
+
+    &:hover span {
+      text-decoration: underline 1px;
+    }
+
+    @media (hover: none) {
+      span {
+        text-decoration: underline 1px;
+      }
+    }
+  }
+
+  p {
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+  }
+}
+
 .account-actions {
   display: flex;
   flex-wrap: wrap;
@@ -63,6 +97,10 @@
   dd {
     overflow-wrap: anywhere;
     line-height: 1.5;
+  }
+
+  dd + dt {
+    margin-top: 14px;
   }
 
   .bookplate-name {

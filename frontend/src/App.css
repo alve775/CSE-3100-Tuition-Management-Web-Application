@@ -8,6 +8,7 @@
   --green-dark: #0a2a22;
   --paper: #fbfbf9;
   --foil: #dcc48e; /* gold lettering, only on cloth colours */
+  --ox: #561a24; /* the cloth of the red books, for errors and for deleting */
 
   --display: "Libre Caslon Display", Georgia, serif; /* headings */
   --text: "Libre Caslon Text", Georgia, serif; /* text on book pages */
@@ -122,6 +123,61 @@ img {
   }
 }
 
+/* For something that cannot be undone, such as deleting. */
+.btn-danger {
+  border-color: var(--ox);
+  background: var(--ox);
+
+  &:hover {
+    background: #42131b;
+  }
+}
+
+/* The space around a page that is not a book. Use it together with .container. */
+.page {
+  min-height: 60vh;
+  padding-top: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(80px, 10vw, 130px);
+
+  /* A sentence in place of the content: loading, nothing here yet, or an error */
+  > p,
+  > [role="alert"] {
+    max-width: 56ch;
+    margin-top: 24px;
+    color: var(--soft);
+  }
+
+  > [role="alert"] .btn {
+    margin-top: 24px;
+  }
+}
+
+/* A heading with a button at the other end of the line. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+/* The link above a page that leads back to the list. */
+.back-link {
+  display: inline-block;
+  padding: 8px 0;
+}
+
+/* Only for screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A short message in place of a page's content, such as "Loading..." */
 .page-message {
   min-height: 50vh;
@@ -143,11 +199,15 @@ img {
   }
 }
 
+/* For people who ask their device for less movement. Every animation jumps straight to its
+   end. "animation: none" would skip the end too, and the icon of an error message only
+   becomes visible there. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
     transition: none !important;
   }
 }

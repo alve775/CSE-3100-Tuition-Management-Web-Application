@@ -67,11 +67,25 @@ const emailKey = (req) => {
 };
 
 // A loose limit for the whole API. Many students can share one IP address at school.
-export const apiLimit = createLimit({
+const generalLimit = createLimit({
     max: 1000,
     minutes: 15,
     message: "Too many requests.",
 });
+
+// A browser asks for a video in many small parts, and again after every jump. A class that
+// watches together would use up the general limit, so videos are counted on their own.
+const videoLimit = createLimit({
+    max: 5000,
+    minutes: 15,
+    message: "Too many video requests.",
+});
+
+// Mount this at /api. It is a router for the reason that is explained at the end of this
+// file. next("router") leaves it, so a video never reaches the general limit.
+export const apiLimit = express.Router();
+apiLimit.get("/lecture/:id/video", videoLimit, (req, res, next) => next("router"));
+apiLimit.use(generalLimit);
 
 const tooManyLogins = "Too many failed login attempts.";
 const isSuccess = (res) => res.statusCode < 400;

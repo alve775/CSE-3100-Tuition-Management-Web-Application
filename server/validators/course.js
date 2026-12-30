@@ -1,18 +1,19 @@
 import { z } from "zod";
-import { number, text } from "./fields.js";
+import { idParams, number, text } from "./fields.js";
 
-// For every route with :id in its path. A MongoDB id is 24 hexadecimal characters.
-export const courseIdParams = z.object({
-    id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid course id"),
-});
+export const courseIdParams = idParams("course");
+export const lectureIdParams = idParams("lesson");
 
+// Fields that are not listed here never reach the controller. So nobody can send an
+// `owner` and give a course to somebody else.
+// The labels are the words on the website's form, because the errors are shown there.
 export const courseBody = z.object({
     title: text("Title", 200),
     description: text("Description", 5000),
     category: text("Category", 100),
-    createdBy: text("Creator name", 100),
+    createdBy: text("Teacher", 100),
     price: number("Price", (n) => n.min(0, "Price must be 0 or more")),
-    duration: number("Duration", (n) => n.positive("Duration must be more than 0")),
+    duration: number("Length", (n) => n.positive("Length must be more than 0")),
 });
 
 export const lectureBody = z.object({

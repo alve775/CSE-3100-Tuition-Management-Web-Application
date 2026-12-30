@@ -1,0 +1,199 @@
+.edit-course {
+  padding-top: clamp(8px, 1.5vw, 20px); /* like the course page, which also starts with a book */
+
+  .open-book {
+    margin-top: 20px;
+  }
+
+  > section {
+    margin-top: clamp(72px, 8vw, 112px);
+  }
+
+  > section > p {
+    max-width: 56ch;
+    margin: 16px 0 28px;
+    color: var(--soft);
+  }
+}
+
+.lessons-book {
+  h1 {
+    font-size: clamp(38px, 4.2vw, 54px);
+  }
+
+  .long-title {
+    font-size: clamp(32px, 3.2vw, 42px);
+    line-height: 1.12;
+  }
+
+  h2 {
+    margin-bottom: 26px;
+    font-size: clamp(28px, 2.6vw, 34px);
+  }
+
+  .course-link {
+    display: inline-block;
+    margin: 10px 0 22px;
+    padding: 6px 0;
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+  }
+
+  .lesson-message .btn {
+    margin-top: 24px;
+  }
+
+  @media (max-width: 760px) {
+    .leaf-right .paper {
+      padding-top: 24px;
+    }
+
+    /* Small enough for a long word in capitals on a small phone */
+    .long-title {
+      font-size: clamp(24px, 7.6vw, 32px);
+    }
+  }
+}
+
+.lesson-rows {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+  counter-reset: lesson;
+
+  /* The buttons stand at the end of the line. When there is no room, they go below the title. */
+  li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 20px;
+    padding: 9px 0 9px 34px;
+    border-top: 1px solid var(--line);
+    line-height: 1.45;
+    counter-increment: lesson;
+  }
+
+  li::before {
+    content: counter(lesson);
+    position: absolute;
+    top: 13px; /* on the line of the title, which has 4px of its own */
+    left: 0;
+    color: var(--soft);
+  }
+
+  a {
+    flex: 1 1 180px;
+    padding: 4px 0;
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+.lesson-buttons {
+  display: flex;
+  gap: 18px;
+
+  button {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .lesson-rows li {
+    row-gap: 4px;
+    padding-block: 3px;
+  }
+
+  .lesson-rows a,
+  .lesson-buttons button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-block: 10px;
+    text-decoration-color: currentColor;
+  }
+
+  .lesson-buttons {
+    gap: 24px;
+  }
+}
+
+.lessons-book fieldset {
+  min-width: 0; /* a fieldset is otherwise at least as wide as its content */
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+
+  .upload-text {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    font: 400 16px/1.5 var(--sans);
+    white-space: nowrap;
+  }
+
+  /* One line is enough for the title: the whole one is in the field above. */
+  .upload-text span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A thin line that fills up. Each browser has its own name for the filled part. */
+  progress {
+    width: 100%;
+    height: 3px;
+    margin-bottom: 12px;
+    border: 0;
+    background: var(--line);
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--line);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--green);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--green);
+    }
+  }
+}

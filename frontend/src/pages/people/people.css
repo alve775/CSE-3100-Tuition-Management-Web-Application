@@ -1,0 +1,141 @@
+.people-page {
+  /* It only gets the focus when "Try again" goes away. Nobody can do anything with it. */
+  h1:focus {
+    outline: none;
+  }
+
+  .sheet {
+    margin-top: clamp(28px, 3vw, 40px);
+  }
+
+  /* On a phone, a table needs every bit of the width. */
+  .paper {
+    padding-inline: clamp(18px, 5.4vw, 76px);
+  }
+}
+
+/* The field, and at the other end of its line how many people there are */
+.people-search {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0 40px;
+
+  > div {
+    flex: 0 1 420px;
+  }
+
+  p {
+    margin-bottom: 24px;
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+  }
+}
+
+.people-table {
+  --gap: clamp(14px, 4vw - 14px, 44px); /* between two columns */
+
+  width: 100%;
+  margin-top: 20px;
+  /* The columns keep their width while the rows change during a search. */
+  table-layout: fixed;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding: 14px var(--gap) 14px 0;
+    border-bottom: 1px solid var(--line);
+    font: 400 16px/1.5 var(--sans);
+    text-align: left;
+  }
+
+  thead th {
+    padding-block: 8px;
+    font-weight: 500;
+  }
+
+  tbody th {
+    font: 400 18px/1.5 var(--text);
+  }
+
+  td {
+    color: var(--soft);
+  }
+
+  /* The widths of the columns. The email gets what is left. */
+  .people-name {
+    width: min(32vw - 85px, 380px);
+  }
+
+  .people-joined {
+    width: calc(100px + var(--gap));
+  }
+
+  .people-role {
+    width: clamp(108px, 11vw, 140px);
+    padding-right: 0;
+  }
+
+  /* The select fills its cell, however high the row is. The 1px puts its line on top of
+     the line below the row, because two lines close together look like a mistake. */
+  td.people-role {
+    position: relative;
+  }
+
+  select {
+    position: absolute;
+    inset: 0;
+    height: calc(100% + 1px);
+    margin: 0;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  /* Looks like the words in the selects above and below it */
+  .people-own-role {
+    color: var(--ink);
+    font: 400 18px/1.5 var(--text);
+  }
+
+  .people-email-below {
+    display: none;
+  }
+
+  .people-you,
+  .people-email-below {
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+  }
+}
+
+.people-more {
+  margin-top: 28px;
+  color: var(--soft);
+  font: 400 16px/1.5 var(--sans);
+}
+
+@media (max-width: 760px) {
+  /* Close below the field, like a hint */
+  .people-search p {
+    margin-top: -14px;
+  }
+
+  .people-table {
+    .people-email,
+    .people-joined {
+      display: none;
+    }
+
+    .people-name {
+      width: auto;
+    }
+
+    .people-email-below {
+      display: block;
+    }
+  }
+}

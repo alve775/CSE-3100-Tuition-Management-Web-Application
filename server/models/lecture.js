@@ -25,4 +25,8 @@ const schema = new mongoose.Schema({
   },
 });
 
+// The order of the lessons in a course: oldest first. _id decides between equal dates,
+// so the order never changes.
+export const lectureOrder = { createdAt: 1, _id: 1 };
+
 export const Lecture = mongoose.model("Lecture", schema);

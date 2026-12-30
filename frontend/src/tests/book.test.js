@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coverTitleSize, fitSpineTitle } from "../components/book/fitTitle.js";
+import { goOnText, progressText } from "../components/book/progress.js";
 import { slots } from "../components/book/shelfSlots.js";
 import { symbolFor } from "../components/book/symbols.js";
 import { formatDuration, formatPrice } from "../format.js";
@@ -62,6 +63,20 @@ describe("symbolFor", () => {
   it("looks at the title before the category", () => {
     expect(symbolFor({ title: "Data Structures", category: "Programming" })).toBe("tree");
     expect(symbolFor({ title: "First steps", category: "Programming" })).toBe("code");
+  });
+});
+
+describe("how far a student is", () => {
+  it.each([[0, 1, "0 of 1 lesson done"], [3, 8, "3 of 8 lessons done"]])("%i of %i", (done, lessons, text) => {
+    expect(progressText(done, lessons)).toBe(text);
+  });
+
+  it.each([
+    [[], "Start"],
+    [["l1"], "Continue"],
+    [["l1", "l2"], "Watch again"],
+  ])("after finishing %j of two lessons, the link is called %s", (done, text) => {
+    expect(goOnText({ done, lessons: 2 })).toBe(text);
   });
 });
 

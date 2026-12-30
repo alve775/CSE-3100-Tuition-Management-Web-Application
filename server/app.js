@@ -6,7 +6,8 @@ import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import rateLimits, { apiLimit } from './middlewares/rateLimit.js';
 import userRoutes from './routes/user.js';
 import courseRoutes from './routes/course.js';
-import adminRoutes from './routes/admin.js';
+import teachRoutes from './routes/teach.js';
+import learnRoutes from './routes/learn.js';
 
 // This file only builds the app. Loading .env, connecting to the database and
 // listening on a port all happen in index.js, so tests can import this safely.
@@ -41,7 +42,8 @@ app.get('/', (req, res) => {
     res.send("Server is working");
 });
 
-// Public files: course images only. Lecture videos must not be served here.
+// Public files: course images only. Lecture videos must not be served here. They have
+// their own route in routes/learn.js, which asks for a key.
 // By default helmet stops other websites from showing our files, and the frontend
 // counts as another website, so allow it for the images.
 app.use(
@@ -53,7 +55,8 @@ app.use(
 // API routes
 app.use('/api', userRoutes);
 app.use('/api', courseRoutes);
-app.use('/api', adminRoutes);
+app.use('/api', teachRoutes);
+app.use('/api', learnRoutes);
 
 // Keep these last: Express tries everything in order, from top to bottom.
 app.use(notFound);

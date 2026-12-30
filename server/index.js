@@ -11,7 +11,12 @@ checkEnv();
 await connectDB();
 
 const port = process.env.PORT;
+const host = process.env.BIND_HOST || 'localhost';
 
-app.listen(port, () => {
-    console.log('Server is running on http://localhost:' + port);
+const server = app.listen(port, host, () => {
+    console.log(`Server is running on http://${host}:${port}`);
 });
+
+// Node stops a request that takes longer than 5 minutes to arrive. A video of 500 MB
+// over a slow line needs more time, so allow one hour (in milliseconds).
+server.requestTimeout = 60 * 60 * 1000;

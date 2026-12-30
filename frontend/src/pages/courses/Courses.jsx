@@ -63,7 +63,7 @@ const Courses = () => {
   }
 
   return (
-    <div className="container courses-page">
+    <div className="container page">
       <h1>Courses</h1>
       {content}
     </div>

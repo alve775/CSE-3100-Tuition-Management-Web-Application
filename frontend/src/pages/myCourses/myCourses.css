@@ -1,0 +1,17 @@
+.my-courses {
+  > .btn {
+    margin-top: 24px;
+  }
+
+  .volume-footer {
+    p {
+      color: var(--soft);
+    }
+
+    a {
+      display: inline-block;
+      padding: 10px 0; /* easier to hit with a finger */
+      font-weight: 500;
+    }
+  }
+}

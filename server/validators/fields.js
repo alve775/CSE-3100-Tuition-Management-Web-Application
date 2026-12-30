@@ -10,10 +10,18 @@ export const string = (label) =>
             issue.input == null ? `${label} is required` : `${label} must be text`,
     });
 
+// For a route with :id in its path. A MongoDB id is 24 hexadecimal characters.
+export const idParams = (label) =>
+    z.object({
+        id: z.string().regex(/^[0-9a-fA-F]{24}$/, `Invalid ${label} id`),
+    });
+
 // Text with the spaces around it removed. It can't be empty.
 export const text = (label, maxLength) =>
     string(label)
         .trim()
+        // Browsers send a line break as two characters, but count it as one in the form.
+        .overwrite((value) => value.replaceAll("\r\n", "\n"))
         .min(1, `${label} is required`)
         .max(maxLength, `${label} must be at most ${maxLength} characters`);
 

@@ -1,6 +1,6 @@
 # CSE 3100 E-Learning Site
 
-A course project for CSE 3100. It is a small e-learning website: visitors can look at courses, and students can create an account and log in. It has two parts:
+A course project for CSE 3100. It is a small e-learning website: instructors upload courses, and students take them and watch the lessons. It has two parts:
 
 - `server/`: an API made with Express and MongoDB
 - `frontend/`: a website made with React and Vite
@@ -14,14 +14,28 @@ The repository name says "Tuition Management", but the tuition features are not 
 - A home page with the courses as books on a shelf. The shelf has room for the first 9 courses.
 - A course list, and a page for each course with a list of its lessons. Both are open to everyone.
 - An About page
-- For admins, through the API only: create a course with an image, add a lecture video to a course, and list all users
+- Take a course, watch its lessons, tick them off and see how far you are
+- Add, edit and delete courses and their lessons
+- See all accounts and change their roles
+
+Every account has one of three roles:
+
+| | Student | Instructor | Admin |
+|---|---|---|---|
+| Take a course, watch it, tick off lessons | yes | yes | yes |
+| Add a course | no | yes | yes |
+| Edit or delete a course and its lessons | no | only their own | every course |
+| See all accounts and change roles | no | no | yes, but not their own role |
+
+New accounts are students. An admin makes instructors on the People page.
 
 ## What is not built yet
 
-- **Watching lectures.** An admin can upload a lecture video, and the course page lists the lesson titles, but no page or API route plays the video.
-- **Payments and enrolment.** A course has a price, but nobody can buy or join a course.
-- **An admin page.** Admin work is done with API requests, for example with `curl`.
-- **Editing or deleting** courses, lectures and users.
+- **Payments.** A course has a price, but joining is one click and nobody pays.
+- **Quizzes and certificates.**
+- **Changing the order of lessons.** They stay in the order in which they were added.
+- **Giving a course to another instructor.**
+- **Deleting accounts.**
 - **Password reset.**
 - **Tuition features:** batches, attendance and monthly fees.
 
@@ -44,16 +58,19 @@ server/
   routes/         API addresses
   validators/     rules for the data in each request
   controllers/    what each route does
-  middlewares/    login check, uploads, rate limits, email, errors
+  middlewares/    login check, who may do what, uploads, rate limits, email, errors
   models/         MongoDB data models
+  scripts/        the command that makes an admin
   uploads/        uploaded files, created when the server starts, not in git
   tests/          tests
 frontend/
   src/App.jsx     page addresses
   src/pages/      one folder per page
-  src/components/ header, footer, books, login state, course list
+  src/components/ header, footer, books, forms, questions, login state, course lists
   src/assets/     pictures of the blank books
   src/App.css     colours, fonts and shared styles
+  src/api.js      sends requests to the API and explains its errors
+  src/roles.js    student, instructor and admin
   src/config.js   address of the API, name of the site
   src/format.js   how a price and a duration are written
   src/tests/      tests
@@ -93,6 +110,7 @@ Now open `server/.env` and fill in the empty values:
 | Name | Value |
 |---|---|
 | `PORT` | Keep `5001`. Port 5000 is the usual choice, but macOS uses it for AirPlay. |
+| `BIND_HOST` | Defaults to `localhost` so only this computer can connect to the API. Keep this setting for local use. |
 | `DB` | MongoDB address. On your computer: `mongodb://127.0.0.1:27017/tuition`. For Atlas, copy the address it gives you and put a database name such as `tuition` after the host: `...mongodb.net/tuition` |
 | `JWT_SECRET` | A random secret, see below |
 | `Activation_secret` | Another random secret, not the same one |
@@ -144,30 +162,32 @@ If the website says it cannot reach the server, check that the server is running
 
 ## Make the first admin
 
-Every new account is a normal user. To make an admin, change the account in MongoDB.
+Only an admin can change roles, so the first admin is made with a command.
 
 1. Sign up on the website and enter the code from the email.
-2. Set `role` to `admin` on your user, in the `users` collection. You can edit it in MongoDB Compass or on the Atlas website, or use [`mongosh`](https://www.mongodb.com/docs/mongodb-shell/) with the same address as `DB`:
+2. Run this in `server/`, with your own email:
 
 ```sh
-mongosh "mongodb://127.0.0.1:27017/tuition" --eval 'db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })'
+npm run make-admin -- you@example.com
 ```
 
-It should say `matchedCount: 1`. If it says 0, the email is not exactly the one you signed up with. The change works at once, without logging in again.
+It should say `you@example.com is now an admin.` If it finds no account, check the email you signed up with. The server uses the new role immediately. Refresh an open page to see the new menu.
 
-## Create a course
+After that, use the People page of the website to make other people instructors or admins.
 
-First log in to get a token. It is the long text after `"token":` in the answer.
+## Add a course
+
+Log in as an instructor or admin and open **Teach** on the website. Add the course there, and then its lessons. A picture is optional: jpg, png or webp, up to 5 MB. A lesson needs a video: mp4 or webm, up to 500 MB. Videos from a phone are often `.mov` files, so convert those first.
+
+`price` and `duration` are plain numbers in the database. The website shows the price in taka and the duration in weeks, for example "৳ 500" and "12 weeks". A price of 0 says "Free". To change this, edit `frontend/src/format.js`.
+
+You can also use the API. Log in to get a token, which is the long text after `"token":` in the answer. Then send it in a header named `token`:
 
 ```sh
 curl -X POST http://localhost:5001/api/user/login \
   -H "Content-Type: application/json" \
   -d '{"email": "you@example.com", "password": "your-password"}'
-```
 
-Then send the course. The token goes in a header named `token`, and the image goes in a field named `file`. Run this in a folder that has a picture named `cover.jpg`:
-
-```sh
 curl -X POST http://localhost:5001/api/course/new \
   -H "token: PASTE_YOUR_TOKEN_HERE" \
   -F "title=Web Development" \
@@ -175,25 +195,12 @@ curl -X POST http://localhost:5001/api/course/new \
   -F "category=Programming" \
   -F "createdBy=CSE 3100" \
   -F "price=500" \
-  -F "duration=12" \
-  -F "file=@cover.jpg"
+  -F "duration=12"
 ```
 
-For a `.webp` picture, write `-F "file=@cover.webp;type=image/webp"`, because `curl` does not know that type.
+A picture or video goes in a field named `file`. Write its type too, because `curl` does not know all of them: `-F "file=@lesson.mp4;type=video/mp4"`.
 
-The answer is `{"message":"Course Created Successfully"}`, and the course is now on <http://localhost:5173/courses>. `price` and `duration` are plain numbers in the database. The website shows the price in taka and the duration in weeks, so this course says "৳ 500" and "12 weeks". A price of 0 says "Free". To change this, edit `frontend/src/format.js`.
-
-To add a lecture, use the course's `_id` from <http://localhost:5001/api/course/all>. Keep the `;type=video/mp4` part, because `curl` does not know video types either:
-
-```sh
-curl -X POST http://localhost:5001/api/course/PASTE_COURSE_ID_HERE \
-  -H "token: PASTE_YOUR_TOKEN_HERE" \
-  -F "title=Lesson 1" \
-  -F "description=Your first HTML page" \
-  -F "file=@lesson.mp4;type=video/mp4"
-```
-
-The website lists the lessons of a course in the order in which you added them.
+If the server stops in the middle of an upload, half a file can stay in `server/uploads/`. No course uses it, so you can delete it. `npm run dev` also restarts the server when you save a code file, so don't do that while a big video uploads.
 
 ## Change the look
 
@@ -208,7 +215,16 @@ A new course needs no design work. Its title and symbol are drawn on a picture o
 
 ## API
 
-"User" means you must send a login token in the `token` header. "Admin" means the token must belong to an admin.
+For everything except "Everyone" and "Key", send a login token in the `token` header. In the "Who" column:
+
+- **User**: anyone who is logged in
+- **Teacher**: an instructor or an admin
+- **Editor**: an admin, or the instructor who added the course. Courses from before December 2026 have no owner, so only admins can edit those.
+- **Taker**: a user who joined the course
+- **Watcher**: a taker or an editor
+- **Key**: anyone with a key for this video, see the security notes
+
+The API says "lecture" where the website says "lesson".
 
 | Method | Path | Who | Body | Status codes |
 |---|---|---|---|---|
@@ -218,20 +234,34 @@ A new course needs no design work. Its title and symbol are drawn on a picture o
 | POST | `/api/user/login` | Everyone | JSON: `email`, `password` | 200 with `token` and `user`, 400, 401 wrong email or password, 429 |
 | GET | `/api/user/me` | User | none | 200, 401 |
 | GET | `/api/user/all-user` | Admin | none | 200, 401, 403 |
-| GET | `/api/course/all` | Everyone | none | 200 |
+| PUT | `/api/user/:id/role` | Admin | JSON: `role` (`user`, `instructor` or `admin`) | 200 with `user`, 400, 401, 403 also for your own account, 404 |
+| GET | `/api/course/all` | Everyone | none | 200, oldest first |
 | GET | `/api/course/:id` | Everyone | none | 200, 400, 404 |
 | GET | `/api/course/:id/lectures` | Everyone | none | 200 with `lectures`: the `_id`, `title` and `description` of each, oldest first, 400, 404 |
-| POST | `/api/course/new` | Admin | Form: `title`, `description`, `category`, `createdBy`, `price`, `duration`, `file` (jpg, png or webp, up to 5 MB) | 201, 400, 401, 403, 413 file too large |
-| POST | `/api/course/:id` | Admin | Form: `title`, `description`, `file` (mp4 or webm, up to 500 MB) | 201, 400, 401, 403, 404, 413 file too large |
+| GET | `/api/teach/courses` | Teacher | none | 200 with `courses`: the id of each course you can edit, and its number of `lessons` and `students`, 401, 403 |
+| POST | `/api/course/new` | Teacher | Form: `title`, `description`, `category`, `createdBy`, `price`, `duration`, and if you like a `file` (jpg, png or webp, up to 5 MB) | 201 with `course`, 400, 401, 403, 413 file too large |
+| PUT | `/api/course/:id` | Editor | the same Form. Without a `file`, the old picture stays. | 200 with `course`, 400, 401, 403, 404, 413 |
+| DELETE | `/api/course/:id` | Editor | none | 200, 400, 401, 403, 404 |
+| POST | `/api/course/:id` | Editor | Form: `title`, `description`, `file` (mp4 or webm, up to 500 MB) | 201 with `lecture`, 400, 401, 403, 404, 413 file too large |
+| PUT | `/api/lecture/:id` | Editor | the same Form. Without a `file`, the old video stays. | 200 with `lecture`, 400, 401, 403, 404, 413 |
+| DELETE | `/api/lecture/:id` | Editor | none | 200, 400, 401, 403, 404 |
+| POST | `/api/course/:id/enroll` | User | none | 201 joined, 200 you already take it, both with `course`, 400, 401, 404 |
+| GET | `/api/my/courses` | User | none | 200 with `courses`, the last joined first, 401 |
+| GET | `/api/lecture/:id` | Watcher | none | 200 with `lecture` and `video`, the address of the video, 400, 401, 403, 404 |
+| GET | `/api/lecture/:id/video?key=...` | Key | none | 200 the file, 206 a part of it, 400, 403 no key or an old one, 404, 416 a part that is not in the file |
+| PUT | `/api/lecture/:id/done` | Taker | none | 200 with `course`, 400, 401, 403, 404 |
+| DELETE | `/api/lecture/:id/done` | Taker | none | 200 with `course`, 400, 401, 403, 404 |
 | GET | `/uploads/images/:name` | Everyone | none | 200, 404 |
 
 "Form" means `multipart/form-data`, which is what `curl -F` sends.
+
+`enroll`, `done` and `/api/my/courses` say how far you are in a course like this: `{ "course": "its id", "lessons": 8, "done": ["ids of finished lessons"], "next": "id of the lesson to open next" }`. `next` is `null` if there are no lessons.
 
 What the codes mean on every route:
 
 - 400: something in the request is missing or wrong
 - 401: no token, or the token is not valid. Log in again.
-- 403: you are logged in, but you are not an admin
+- 403: you are logged in, but you may not do this. The `message` says why.
 - 404: not found
 - 429: too many requests. Wait and try again. Every `/api` route can answer this, see the rate limits below.
 - 500: a problem on the server. The details are in the server's terminal.
@@ -243,8 +273,10 @@ Errors are JSON with a `message`. When the data you sent is wrong, there is also
 - **Never commit `.env`.** It holds your database address, secrets and email password. Git ignores it. Only `.env.example`, with empty values, belongs in git.
 - **Sign-up codes** have 6 digits, work once, and expire after 5 minutes. After 5 wrong tries you must register again. The database stores only a hash of the code.
 - **Passwords** are stored as bcrypt hashes, never as plain text.
-- **Login tokens** work for 15 days. Logging out only deletes the token from your browser.
-- **Lecture videos** are not public. Only course images can be opened by address. The titles and descriptions of lectures are public.
+- **Login tokens** work for 15 days. Logging out clears the token across tabs in this browser and cancels active lesson uploads. A copy of the token elsewhere remains valid until it expires.
+- **Roles** are checked in the database for every request. Signing up always makes a student, and only an admin or the `make-admin` command changes a role.
+- **Uploads** require an instructor who owns the course or an admin. The server checks permission before accepting a file and again before publishing it. If the uploader lost access during the transfer, the server discards the new file.
+- **Lecture videos** are not public. A player cannot send the login token, so the server gives everyone who may watch a lesson an address with a key in it. The key works for that one lesson and for 6 hours. Whoever has the address can watch until then, and people can save a video while they watch it. The titles and descriptions of lectures and the images of courses are public.
 - **Rate limits** slow down password guessing and email spam:
 
 | What | Limit |
@@ -252,7 +284,8 @@ Errors are JSON with a `message`. When the data you sent is wrong, there is also
 | Failed logins | 10 per IP address and 30 per email, in 15 minutes |
 | Sign-ups | 5 per IP address and 3 per email, in 1 hour. Forms with a mistake do not count. |
 | Checking a code | 20 per IP address, in 15 minutes |
-| All API requests together | 1000 per IP address, in 15 minutes |
+| Playing videos | 5000 per IP address, in 15 minutes. One video takes many requests. |
+| All other API requests together | 1000 per IP address, in 15 minutes |
 
 The limits are kept in memory, so restarting the server clears them. If you put the server online behind a proxy, read the comment about `trust proxy` in `server/app.js` first.
 
@@ -264,6 +297,7 @@ Run these inside `server/`:
 |---|---|
 | `npm run dev` | Starts the server and restarts it when you change a file |
 | `npm start` | Starts the server without restarting on changes |
+| `npm run make-admin -- you@example.com` | Makes that account an admin |
 | `npm test` | Runs the tests. They use their own temporary database, need no `.env`, and send no email. |
 
 The server has no lint or build script. It runs directly from the source files.

@@ -1,0 +1,165 @@
+.lesson-page {
+  --plate-margin: clamp(24px, 2.4vw, 32px); /* the paper around the video */
+
+  padding-top: clamp(8px, 1.5vw, 20px);
+  padding-bottom: clamp(80px, 10vw, 130px);
+
+  .back-link {
+    overflow-wrap: anywhere;
+  }
+
+  .open-book {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin-top: 20px;
+  }
+
+  /* More room towards the fold, so that the video and the lines end before its shadow. */
+  .leaf-left .paper {
+    padding: var(--plate-margin) clamp(36px, 3.8vw, 50px) clamp(36px, 5vw, 64px) var(--plate-margin);
+  }
+
+  /* Here too, and a little more, because the ticks hang there. */
+  .leaf-right .paper {
+    padding: var(--plate-margin) clamp(28px, 3vw, 40px) clamp(36px, 5vw, 64px) clamp(44px, 4.6vw, 60px);
+  }
+
+  h1 {
+    margin-top: clamp(20px, 2.4vw, 32px);
+    font-size: clamp(30px, 3.2vw, 42px);
+    line-height: 1.12;
+
+    /* The focus only tells a screen reader where it is. The title is nothing to click on. */
+    &:focus {
+      outline: none;
+    }
+  }
+
+  h2 {
+    font-size: clamp(28px, 2.6vw, 34px);
+  }
+
+  .lessons {
+    margin-top: 14px;
+  }
+}
+
+/* A plate in an art book. The size is fixed, so nothing jumps when the video arrives. */
+.lesson-video {
+  position: relative;
+  z-index: 1; /* above the shadow in the fold, so that is not drawn over the video */
+  display: grid;
+  aspect-ratio: 16 / 9;
+  /* Fractional video sizes can leave a dark edge. Inset the backing by one pixel. */
+  background: linear-gradient(var(--ink), var(--ink)) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  color: var(--paper);
+
+  video {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  /* Small enough for the frame on a phone */
+  [role="alert"] {
+    place-self: center;
+    padding: 6px 12px;
+    font: 400 16px/1.5 var(--sans);
+    text-align: center;
+  }
+
+  .btn {
+    margin-top: 12px;
+    padding: 9px 22px;
+    border-color: currentColor;
+    background: transparent;
+    color: inherit;
+
+    &:focus-visible {
+      outline-color: currentColor; /* green would be lost on this dark ground */
+    }
+  }
+}
+
+.lesson-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 80px; /* the same with and without a button, so the text below stays in place */
+  margin-top: 20px;
+  padding: 12px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+
+  label {
+    position: relative; /* for the tick */
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  input {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .tick {
+    position: absolute;
+    left: 4px;
+    pointer-events: none;
+  }
+
+  /* Also when it is empty, this pushes the link to the other end of the line. */
+  p {
+    flex: 1 1 auto;
+  }
+
+  a:not(.btn) {
+    padding: 8px 0; /* easier to hit with a finger */
+  }
+}
+
+.lesson-text {
+  max-width: 64ch;
+  margin-top: 24px;
+  white-space: pre-line; /* keeps the line breaks the teacher typed */
+}
+
+.lesson-progress {
+  margin-top: 6px;
+  color: var(--soft);
+}
+
+@media (max-width: 900px) {
+  .lesson-page {
+    --plate-margin: 26px; /* just enough for the ticks beside the contents */
+
+    .open-book {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* One margin for both pages, so that everything on them lines up */
+    .leaf-left .paper {
+      padding-right: var(--plate-margin);
+      padding-bottom: 12px;
+    }
+
+    .leaf-right .paper {
+      padding-right: var(--plate-margin);
+      padding-left: var(--plate-margin);
+    }
+
+    /* The pages lie below each other, so there is no fold. */
+    .paper::after {
+      display: none;
+    }
+  }
+}

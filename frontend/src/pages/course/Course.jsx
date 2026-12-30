@@ -1,14 +1,19 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Link, useLocation, useParams } from "react-router-dom";
+import Message from "../../components/Message.jsx";
 import CoverPrint from "../../components/book/CoverPrint.jsx";
 import LessonList from "../../components/book/LessonList.jsx";
 import OpenBook from "../../components/book/OpenBook.jsx";
+import { useLessons } from "../../components/book/useLessons.js";
 import { CoursesData } from "../../components/context/CoursesContext.jsx";
+import { MyCoursesData } from "../../components/context/MyCoursesContext.jsx";
 import { UserData } from "../../components/context/UserContext.jsx";
 import { server } from "../../config.js";
 import { formatDuration, formatPrice } from "../../format.js";
+import { canEdit } from "../../roles.js";
 import { usePageTitle } from "../../usePageTitle.js";
+import CourseActions from "./CourseActions.jsx";
 import "./course.css";
 
 // The uploaded picture of a course. If it cannot be loaded, for example because the
@@ -37,8 +42,10 @@ const Course = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const { courses, loading, error, loadCourses } = CoursesData();
-  const { isAuth, loading: userLoading } = UserData();
+  const { user } = UserData();
+  const { entryFor } = MyCoursesData();
   const course = courses.find((course) => course._id === id);
+  const { lessons, failed } = useLessons(course?._id);
   usePageTitle(course ? course.title : "Course");
 
   if (loading) {
@@ -47,25 +54,26 @@ const Course = () => {
 
   if (error) {
     return (
-      <div className="container course-message" role="alert">
-        <h1>This course could not be loaded</h1>
+      <Message title="This course could not be loaded" role="alert">
         <p>{error}</p>
         <button type="button" onClick={loadCourses} className="btn">
           Try again
         </button>
-      </div>
+      </Message>
     );
   }
 
   if (!course) {
     return (
-      <div className="container course-message">
-        <h1>There is no such course</h1>
+      <Message title="There is no such course">
         <p>The address may be wrong, or the course was removed.</p>
         <Link to="/courses" className="btn">Browse courses</Link>
-      </div>
+      </Message>
     );
   }
+
+  const entry = entryFor(course._id);
+  const mayWatch = Boolean(entry) || canEdit(user, course);
 
   return (
     <div className="container course-page">
@@ -90,20 +98,25 @@ const Course = () => {
               </div>
               <div>
                 <dt>Price</dt>
-                <dd>{formatPrice(course.price)}</dd>
+                <dd>
+                  {formatPrice(course.price)}
+                  {course.price > 0 && <p className="course-note">No payment is taken on this site.</p>}
+                </dd>
               </div>
             </dl>
             <p className="course-description">{course.description}</p>
-            {/* Enrolling does not exist yet, so there is no button for a logged-in reader. */}
-            {!userLoading && !isAuth && (
-              <Link to="/register" className="btn">Create account</Link>
-            )}
+            <CourseActions course={course} />
           </>
         }
         right={
           <>
             <h2>Contents</h2>
-            <LessonList courseId={course._id} />
+            <LessonList
+              lessons={lessons}
+              failed={failed}
+              courseId={mayWatch ? course._id : undefined}
+              done={entry?.done}
+            />
             {course.image && <Plate image={course.image} />}
           </>
         }

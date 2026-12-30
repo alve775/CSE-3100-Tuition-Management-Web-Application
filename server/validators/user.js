@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { string, text } from "./fields.js";
+import { roles } from "../models/user.js";
+import { idParams, string, text } from "./fields.js";
 
 const maxEmailLength = 254; // the longest address email servers accept
 const maxPasswordBytes = 72; // bcrypt ignores everything after this
@@ -26,6 +27,12 @@ export const loginBody = z.object({
     ),
     // No length rule: older accounts may have a short password.
     password: string("Password").min(1, "Password is required"),
+});
+
+export const userIdParams = idParams("account");
+
+export const roleBody = z.object({
+    role: z.enum(roles, "Role must be user, instructor or admin"),
 });
 
 export const verifyBody = z.object({

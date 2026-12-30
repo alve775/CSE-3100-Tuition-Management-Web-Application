@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { resetRateLimits } from "../middlewares/rateLimit.js";
+import { Enrollment } from "../models/enrollment.js";
 import { User } from "../models/user.js";
 import { deleteUploadedFiles, uploadPrefix } from "./helpers.js";
 
@@ -35,7 +36,9 @@ beforeAll(async () => {
     }
 
     await mongoose.connect(address);
-    await User.init(); // wait until MongoDB enforces that emails are unique
+    // Wait until MongoDB enforces that emails are unique, and that a user has at most
+    // one enrollment per course.
+    await Promise.all([User.init(), Enrollment.init()]);
 }, 120_000); // the first run may have to download MongoDB
 
 // Every test starts with an empty database and all rate limits at zero.

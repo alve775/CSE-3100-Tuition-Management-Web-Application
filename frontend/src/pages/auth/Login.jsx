@@ -1,22 +1,21 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import AuthPage from './AuthPage.jsx'
 import { UserData } from '../../components/context/UserContext.jsx'
 
 const Login = () => {
   const { loginUser, btnLoading } = UserData()
-  const navigate = useNavigate()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 
   const submitHandler = (e) => {
     e.preventDefault()
-    loginUser(email, password, navigate)
+    loginUser(email, password)
   }
 
   return (
     <AuthPage title="Log in">
-        <form onSubmit={submitHandler}>
+        <form className='form' onSubmit={submitHandler}>
             <label htmlFor='email'>Email</label>
             <input
                 id='email'

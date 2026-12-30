@@ -23,7 +23,7 @@ const Verify = () => {
         {hasActivationToken ? (
             <>
                 <p>We sent six digits to your email. Write them here.</p>
-                <form onSubmit={submitHandler}>
+                <form className='form' onSubmit={submitHandler}>
                     <label htmlFor='otp'>Code</label>
                     <input
                         id='otp'

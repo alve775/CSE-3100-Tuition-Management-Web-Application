@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Home from './pages/home/home.jsx'
 import Header from './components/header/header.jsx'
 import Login from './pages/auth/Login.jsx'
@@ -10,47 +11,96 @@ import Account from './pages/account/Account.jsx'
 import Courses from './pages/courses/Courses.jsx'
 import Course from './pages/course/Course.jsx'
 import NotFound from './pages/notFound/NotFound.jsx'
+import NotLoaded from './pages/notLoaded/NotLoaded.jsx'
+import WrongRole from './pages/wrongRole/WrongRole.jsx'
 import { UserData } from './components/context/UserContext.jsx'
 import { CoursesProvider } from './components/context/CoursesContext.jsx'
+import { MyCoursesProvider } from './components/context/MyCoursesContext.jsx'
 import ScrollToTop from './components/ScrollToTop.jsx'
+import { canTeach } from './roles.js'
+
+// These pages are separate files, which the browser downloads when somebody opens them.
+// So a visitor does not wait for pages that only teachers can use. If a download fails,
+// only that page is missing. Without the catch, the whole site would turn blank.
+const lazyPage = (download) => lazy(() => download().catch(() => ({ default: NotLoaded })));
+
+const MyCourses = lazyPage(() => import('./pages/myCourses/MyCourses.jsx'))
+const Lesson = lazyPage(() => import('./pages/lesson/Lesson.jsx'))
+const Teach = lazyPage(() => import('./pages/teach/Teach.jsx'))
+const NewCourse = lazyPage(() => import('./pages/teach/NewCourse.jsx'))
+const EditCourse = lazyPage(() => import('./pages/teach/EditCourse.jsx'))
+const People = lazyPage(() => import('./pages/people/People.jsx'))
+
+// Goes to the login page, which gets the address of this page to come back to.
+// It travels in the "state" of the browser history, which only this site can write. In the
+// URL, a stranger could make a login link that leads to somewhere else.
+const ToLogin = () => {
+  const { pathname, search } = useLocation();
+  const { signedOutElsewhere } = UserData();
+  // A different person may log in on this device after an explicit logout.
+  if (signedOutElsewhere) return <Navigate to="/login" replace />;
+  return <Navigate to="/login" state={{ from: pathname + search }} replace />;
+};
+
+// Goes to the page that somebody wanted before logging in, or home.
+const FromLogin = () => {
+  const { state } = useLocation();
+  return <Navigate to={state?.from ?? "/"} replace />;
+};
 
 const App = () => {
-  const { isAuth, loading } = UserData();
+  const { user, isAuth, loading } = UserData();
 
   // While the login check is running we do not know yet if the user is logged in,
-  // so both functions wait for it instead of redirecting too early.
+  // so these functions wait for it instead of redirecting too early.
   const loadingMessage = <p className="page-message" role="status">Loading...</p>;
 
   const onlyLoggedIn = (page) => {
     if (loading) return loadingMessage;
-    return isAuth ? page : <Navigate to="/login" replace />;
+    return isAuth ? page : <ToLogin />;
   };
 
   const onlyLoggedOut = (page) => {
     if (loading) return loadingMessage;
-    return isAuth ? <Navigate to="/" replace /> : page;
+    return isAuth ? <FromLogin /> : page;
   };
+
+  const onlyTeachers = (page) =>
+    onlyLoggedIn(canTeach(user) ? page : <WrongRole title="This page is for instructors" />);
+
+  const onlyAdmins = (page) =>
+    onlyLoggedIn(user?.role === "admin" ? page : <WrongRole title="This page is for admins" />);
 
   return (
     <BrowserRouter>
       <ScrollToTop />
       <CoursesProvider>
-        <Header />
-        <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/courses/:id" element={<Course />} />
-            <Route path="/account" element={onlyLoggedIn(<Account />)} />
-            <Route path="/login" element={onlyLoggedOut(<Login />)} />
-            <Route path="/register" element={onlyLoggedOut(<Register />)} />
-            <Route path="/verify" element={<Verify />} />
-            {/* "*" matches every URL that no route above matches */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
+        <MyCoursesProvider>
+          <Header />
+          <main>
+            <Suspense fallback={loadingMessage}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/courses" element={<Courses />} />
+                <Route path="/courses/:id" element={<Course />} />
+                <Route path="/courses/:id/lessons/:lessonId" element={onlyLoggedIn(<Lesson />)} />
+                <Route path="/my-courses" element={onlyLoggedIn(<MyCourses />)} />
+                <Route path="/teach" element={onlyTeachers(<Teach />)} />
+                <Route path="/teach/new" element={onlyTeachers(<NewCourse />)} />
+                <Route path="/teach/:id" element={onlyTeachers(<EditCourse />)} />
+                <Route path="/people" element={onlyAdmins(<People />)} />
+                <Route path="/account" element={onlyLoggedIn(<Account />)} />
+                <Route path="/login" element={onlyLoggedOut(<Login />)} />
+                <Route path="/register" element={onlyLoggedOut(<Register />)} />
+                <Route path="/verify" element={<Verify />} />
+                {/* "*" matches every URL that no route above matches */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
+        </MyCoursesProvider>
       </CoursesProvider>
     </BrowserRouter>
   )

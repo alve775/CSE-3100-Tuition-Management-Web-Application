@@ -7,7 +7,9 @@ import "./book.css";
 // color: the cloth it is bound in, a CSS colour
 // cover: what is printed on the front. If you give it, the book starts closed
 //        and opens once when the page loads.
-const OpenBook = ({ left, right, color = "var(--green)", cover }) => {
+// still: for a book with a video in it. It looks the same, but its shadow is made in a way
+//        that costs the browser nothing while the video plays. It cannot have a cover.
+const OpenBook = ({ left, right, color = "var(--green)", cover, still = false }) => {
   const [opening, setOpening] = useState(Boolean(cover));
 
   // When the book is open, take the "opening" class away. Otherwise the movement would
@@ -17,8 +19,10 @@ const OpenBook = ({ left, right, color = "var(--green)", cover }) => {
     return () => clearTimeout(timer);
   }, []);
 
+  const className = ["open-book", opening && "opening", still && "still"].filter(Boolean).join(" ");
+
   return (
-    <div className={opening ? "open-book opening" : "open-book"} style={{ "--cloth": color }}>
+    <div className={className} style={{ "--cloth": color }}>
       <div className="leaf leaf-left">
         <div className="paper">{left}</div>
         {opening && (
@@ -39,6 +43,7 @@ OpenBook.propTypes = {
   right: PropTypes.node.isRequired,
   color: PropTypes.string,
   cover: PropTypes.node,
+  still: PropTypes.bool,
 };
 
 export default OpenBook;

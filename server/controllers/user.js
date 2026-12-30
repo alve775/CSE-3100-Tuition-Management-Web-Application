@@ -162,8 +162,39 @@ export const verifyUser = TryCatch(async(req, res) => {
 });
 
 export const alluser = TryCatch(async(req, res) => {
-    const users = await User.find({});
+    // Oldest first. _id decides between equal dates, so the order never changes.
+    const users = await User.find({}).sort({createdAt: 1, _id: 1});
     res.status(200).json(users);
+});
+
+const roleNames = {
+    user: "a student",
+    instructor: "an instructor",
+    admin: "an admin",
+};
+
+export const updateRole = TryCatch(async(req, res) => {
+    const {id} = req.params;
+    const {role} = req.body;
+
+    // Otherwise the only admin could lock everyone out of the admin work by mistake
+    if(req.user._id.equals(id)) {
+        return res.status(403).json({
+            message: "You cannot change your own role",
+        });
+    }
+
+    const user = await User.findByIdAndUpdate(id, {role}, {returnDocument: "after"});
+    if(!user) {
+        return res.status(404).json({
+            message: "No account with this id",
+        });
+    }
+
+    res.json({
+        message: `${user.name} is now ${roleNames[role]}`,
+        user,
+    });
 });
 
 // loginUser compares with this when nobody has the email. Comparing is slow on purpose,

@@ -37,6 +37,8 @@ course opens its book. This one idea carries the design, and everything around i
 
 Watching lessons, enrolling and paying, and an admin page. A course page therefore has no "Start" button yet.
 
+All of this except paying came right after it, see [Teaching and learning](2026-12-30-teaching-and-learning-design.md).
+
 ## Other choices
 
 - **Watch dial:** the most luxurious, but dark pages are tiring to read.

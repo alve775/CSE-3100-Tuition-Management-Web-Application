@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 
+// "user" is a student. What each role may do is decided in middlewares/isAuth.js
+// and middlewares/courseAccess.js.
+export const roles = ["user", "instructor", "admin"];
+
 const schema = new mongoose.Schema({
     name : {
         type : String,
@@ -18,15 +22,9 @@ const schema = new mongoose.Schema({
     },
     role : {
         type : String,
-        enum : ["user", "admin"],
+        enum : roles,
         default : "user",
-    },
-    subscription : [
-        {
-            type : mongoose.Schema.Types.ObjectId,
-            ref : "Courses",
-        }
-        ]
+    }
     },
     {
     timestamps : true,
@@ -35,6 +33,8 @@ const schema = new mongoose.Schema({
         versionKey : false, // leaves out __v
         transform : (doc, json) => {
             delete json.password;
+            // Accounts made before December 2026 still have this field, which nothing uses
+            delete json.subscription;
             return json;
         }
     }

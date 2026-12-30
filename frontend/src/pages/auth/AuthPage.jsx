@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import "../../components/form/form.css";
 import "./auth.css";
 import Endpaper from "./Endpaper.jsx";
 import OpenBook from "../../components/book/OpenBook.jsx";

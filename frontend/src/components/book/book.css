@@ -39,6 +39,19 @@
   inset: 13.16% 17.12%;
 }
 
+/* The silk bookmark. It starts where the cloth ends, near the spine, and hangs over the empty
+   wall below the book. That wall is 13.16% of the picture, so at its longest it ends in it. */
+.book-ribbon {
+  position: absolute;
+  top: 86.84%;
+  left: 24%;
+  width: 3.9%;
+  height: calc(4% + 7% * var(--done));
+  background: #a8843c;
+  /* A V cut out of the end, which keeps silk from fraying */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
+}
+
 .cover-print {
   container-type: inline-size; /* makes cqw below mean "percent of this box's width" */
   display: flex;
@@ -92,7 +105,8 @@
 }
 
 .volume {
-  a {
+  /* Only the link around the book, not the links in a footer */
+  > a {
     display: block;
     text-decoration: none;
   }
@@ -101,13 +115,19 @@
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  a:hover .book-cover {
+  > a:hover .book-cover {
     transform: translateY(-10px);
   }
 
-  p {
+  > a > p,
+  .volume-footer {
     margin: 0 var(--wall-space);
   }
+}
+
+.volume-footer {
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .volume-description {
@@ -143,10 +163,11 @@
   counter-reset: lesson;
 
   li {
+    position: relative;
     display: flex;
     align-items: baseline;
     gap: 10px;
-    padding: 9px 0;
+    padding: 10px 0; /* makes a line 44px high, so it is easy to hit with a finger */
     line-height: 1.45;
     counter-increment: lesson;
   }
@@ -166,21 +187,72 @@
     order: 2;
     flex-shrink: 0;
   }
+
+  a {
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: none; /* the whole line has it, see below */
+    }
+  }
+
+  /* Lies over the whole line, so that also the dots and the number can be clicked */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  a:focus-visible::after {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  /* The lesson you are on has a line under it, like the page you are on in the header. */
+  [aria-current] {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* In the margin, so that all titles start at the same place */
+  .tick {
+    position: absolute;
+    top: 14px;
+    right: calc(100% + 7px);
+  }
 }
 
-/* ---------- Open book ---------- */
+/* ---------- Tick ---------- */
 
-.open-book {
+.tick {
+  width: 14px;
+  height: 14px;
+  color: var(--green);
+  fill: currentColor;
+}
+
+/* ---------- Open book, and a single sheet ---------- */
+
+.open-book,
+.sheet {
   --board: 7px; /* how far the cloth cover sticks out around the paper */
 
+  margin: var(--board);
+  filter: drop-shadow(0 34px 28px rgb(20 40 32 / 26%));
+}
+
+.open-book {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: var(--board);
   perspective: 2600px;
   /* Our eyes are near the top of the book, so a very high cover does not swing over the header. */
   perspective-origin: 50% min(50%, 300px);
-  filter: drop-shadow(0 34px 28px rgb(20 40 32 / 26%));
 }
 
 .leaf {
@@ -229,6 +301,36 @@
   transform: scaleX(-1);
 }
 
+.sheet .paper {
+  border-radius: 2px;
+
+  /* A single sheet has no fold */
+  &::after {
+    content: none;
+  }
+}
+
+/* A filter or a clip-path around a playing video makes the browser draw everything again for
+   each frame. So here the cloth and the shadow belong to the whole book, not to each page. */
+.open-book.still {
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 var(--board) var(--cloth),
+    0 34px 56px 7px rgb(20 40 32 / 26%);
+  filter: none;
+  perspective: none;
+
+  .paper {
+    box-shadow: none;
+    clip-path: none;
+  }
+
+  .leaf-right {
+    margin: 0;
+  }
+}
+
 /* A closed book is half as wide. It lies in the middle and moves aside while it opens. */
 .opening {
   animation: make-room 1.2s 0.35s cubic-bezier(0.45, 0.05, 0.2, 1) backwards;
@@ -273,6 +375,22 @@
     width: min(62%, 320px);
     height: auto;
     padding-top: 0;
+  }
+}
+
+/* Without movement the book is open from the start. In 3D, but not moving, Chrome leaves out
+   the left page until the "opening" class is gone. */
+@media (prefers-reduced-motion: reduce) {
+  .opening .leaf-left {
+    transform-style: flat;
+
+    .paper {
+      backface-visibility: visible;
+    }
+  }
+
+  .front-board {
+    display: none;
   }
 }
 

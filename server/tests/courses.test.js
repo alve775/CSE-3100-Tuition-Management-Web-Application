@@ -1,27 +1,19 @@
-import mongoose from "mongoose";
 import { describe, expect, test } from "vitest";
 import { Courses } from "../models/course.js";
 import { Lecture } from "../models/lecture.js";
-import { api, createUser, tokenFor, uploadedFiles } from "./helpers.js";
-
-const courseFields = {
-    title: "Algebra",
-    description: "Equations for beginners",
-    category: "Math",
-    createdBy: "Ms. Ann",
-    duration: 6,
-    price: 25,
-};
-const lectureFields = { title: "Lecture 1", description: "What is x?" };
-
-// What .attach() needs. The server only looks at the type, so the content can be fake.
-const image = [Buffer.from("fake image"), { filename: "cover.png", contentType: "image/png" }];
-const video = [Buffer.from("fake video"), { filename: "one.mp4", contentType: "video/mp4" }];
-const textFile = [Buffer.from("text"), { filename: "notes.txt", contentType: "text/plain" }];
-
-const unknownId = new mongoose.Types.ObjectId();
-
-const createCourse = () => Courses.create({ ...courseFields, image: "uploads/images/a.png" });
+import {
+    api,
+    courseFields,
+    createCourse,
+    createUser,
+    image,
+    lectureFields,
+    textFile,
+    tokenFor,
+    unknownId,
+    uploadedFiles,
+    video,
+} from "./helpers.js";
 
 const tokenOf = async (role) => tokenFor(await createUser(role));
 
@@ -33,10 +25,11 @@ const postLecture = (token, courseId) =>
 
 describe("creating a course", () => {
     test("an admin creates a course, and everyone can see it with its image", async () => {
-        await postCourse(await tokenOf("admin")).attach("file", ...image).expect(201);
+        const answer = await postCourse(await tokenOf("admin")).attach("file", ...image).expect(201);
 
         const { body } = await api.get("/api/course/all").expect(200);
         expect(body.courses).toEqual([expect.objectContaining(courseFields)]);
+        expect(answer.body).toEqual({ message: "Course added", course: body.courses[0] });
         await api.get(`/${body.courses[0].image}`).expect(200).expect("Content-Type", "image/png");
     });
 
@@ -47,10 +40,12 @@ describe("creating a course", () => {
         expect(uploadedFiles()).toEqual([]);
     });
 
-    test("a missing image gets 400", async () => {
-        await postCourse(await tokenOf("admin")).expect(400);
+    // The website draws a cover for every course, so a picture is extra.
+    test("a course without an image is fine", async () => {
+        const { body } = await postCourse(await tokenOf("admin")).expect(201);
 
-        expect(await Courses.countDocuments()).toBe(0);
+        expect(body.course).toMatchObject(courseFields);
+        expect(body.course).not.toHaveProperty("image");
     });
 
     test("a wrong file type gets 400 and is not saved", async () => {
@@ -65,6 +60,21 @@ describe("creating a course", () => {
         await postCourse(await tokenOf("admin"), onlyTitle).attach("file", ...image).expect(400);
 
         expect(uploadedFiles()).toEqual([]);
+    });
+});
+
+describe("listing the courses", () => {
+    // The website gives each course a colour by its place in this list.
+    test("the oldest is first, and equal dates are sorted by id", async () => {
+        const day = (number) => new Date(`2026-01-0${number}`);
+        await createCourse({ title: "Fourth", createdAt: day(3) });
+        await createCourse({ title: "Third", createdAt: day(2), _id: "65a1f0c2b3d4e5f607182902" });
+        await createCourse({ title: "Second", createdAt: day(2), _id: "65a1f0c2b3d4e5f607182901" });
+        await createCourse({ title: "First", createdAt: day(1) });
+
+        const { body } = await api.get("/api/course/all").expect(200);
+
+        expect(body.courses.map(({ title }) => title)).toEqual(["First", "Second", "Third", "Fourth"]);
     });
 });
 
@@ -161,7 +171,7 @@ describe("adding a lecture", () => {
         expect(uploadedFiles()).toEqual([]);
     });
 
-    test("an unknown course gets 404 and the video is deleted again", async () => {
+    test("an unknown course gets 404 and no video is saved", async () => {
         await postLecture(await tokenOf("admin"), unknownId).attach("file", ...video).expect(404);
 
         expect(uploadedFiles()).toEqual([]);
