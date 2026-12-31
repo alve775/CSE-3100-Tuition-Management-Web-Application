@@ -7,13 +7,14 @@ import { canEdit } from "../../roles.js";
 
 // One empty list so callers do not see a fresh array while loading or on error.
 const none = [];
+const noop = () => {};
 
-// Picks the courses for the homepage shelf by role, keeping each book's catalogue cloth.
-// Visitors and admins see the full catalogue, instructors see their own courses, and students
-// see the courses they are taking in enrollment order.
+// Picks the courses for the personal shelf on the home page by role, keeping each book's
+// catalogue cloth. Visitors have no personal shelf, students see the courses they take in
+// enrollment order, instructors see the courses they own, and admins see the whole catalogue.
 export function useShelfCourses() {
   const { user, loading: userLoading } = UserData();
-  const { courses: catalogue } = CoursesData();
+  const { courses: catalogue, loadCourses } = CoursesData();
   const {
     entries,
     loading: entriesLoading,
@@ -22,12 +23,12 @@ export function useShelfCourses() {
   } = MyCoursesData();
 
   const isStudent = !userLoading && user?.role === "user";
+  const hasEntries = isStudent && entries.length > 0;
   const {
     volumes,
     loading: coursesLoading,
     error: coursesError,
-    loadCourses,
-  } = useCourseVolumes(isStudent ? entries : none);
+  } = useCourseVolumes(hasEntries ? entries : none);
 
   // Refresh enrollment data when returning to home with cached entries, without duplicating
   // the initial fetch that MyCoursesProvider already starts on mount or login.
@@ -40,19 +41,62 @@ export function useShelfCourses() {
     }
   }, [isStudent, entriesLoading, refreshMyCourses]);
 
-  const loading = userLoading || coursesLoading || (isStudent && entriesLoading);
-  const error = loading ? "" : coursesError || (isStudent ? entriesError : "");
+  if (userLoading) {
+    return { courses: none, loading: true, error: "", retry: noop };
+  }
 
+  // A visitor has no personal shelf. The library below it loads on its own.
+  if (!user) {
+    return { courses: none, loading: false, error: "", retry: noop };
+  }
+
+  if (user.role === "user") {
+    if (entriesLoading) {
+      return { courses: none, loading: true, error: "", retry: noop };
+    }
+
+    if (entriesError) {
+      return {
+        courses: none,
+        loading: false,
+        error: entriesError,
+        retry: () => {
+          refreshMyCourses();
+          if (coursesError) loadCourses();
+        },
+      };
+    }
+
+    // With no enrollments the shelf is confirmed empty, whether or not the catalogue loaded.
+    if (entries.length === 0) {
+      return { courses: none, loading: false, error: "", retry: noop };
+    }
+
+    const loading = coursesLoading;
+    const error = loading ? "" : coursesError;
+    const courses = !loading && !error ? volumes.map(({ course }) => course) : none;
+    return {
+      courses,
+      loading,
+      error,
+      retry: () => {
+        if (coursesError) loadCourses();
+      },
+    };
+  }
+
+  // Instructors see only the courses they own; admins see the whole library.
+  const loading = coursesLoading;
+  const error = loading ? "" : coursesError;
   const retry = () => {
     if (coursesError) loadCourses();
-    if (isStudent && entriesError) refreshMyCourses();
   };
 
   let courses = none;
   if (!loading && !error) {
-    if (isStudent) courses = volumes.map(({ course }) => course);
-    else if (user?.role === "instructor") courses = catalogue.filter((course) => canEdit(user, course));
-    else courses = catalogue;
+    courses = user.role === "admin"
+      ? catalogue
+      : catalogue.filter((course) => canEdit(user, course));
   }
 
   return { courses, loading, error, retry };

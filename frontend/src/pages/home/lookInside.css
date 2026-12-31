@@ -1,0 +1,119 @@
+.look-inside {
+  padding-top: clamp(56px, 7vw, 96px);
+  padding-bottom: clamp(56px, 7vw, 96px);
+
+  .turning {
+    margin-top: 36px;
+  }
+
+  h3 {
+    font-size: clamp(38px, 4.2vw, 54px);
+    line-height: 1.2; /* less would cut the lower part of letters like g and y */
+  }
+
+  .long-title {
+    font-size: clamp(30px, 3vw, 40px);
+  }
+
+  .tall-letters {
+    line-height: 1.4;
+  }
+
+  /* Texts are cut, so that every page has the same height. The course page has all of them. */
+  h3,
+  h3 + p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  h3 ~ p {
+    max-width: 40ch;
+    margin-top: 12px;
+  }
+
+  h3 + p {
+    -webkit-line-clamp: 4;
+    margin-top: 16px;
+  }
+
+  dl {
+    margin: 26px 0 0;
+
+    div {
+      display: flex;
+      gap: 20px;
+      padding: 5px 0;
+    }
+  }
+
+  dt {
+    flex: 0 0 5em;
+    color: var(--soft);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd,
+  .lesson-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The word "done" for screen readers would stand far to the right, after a title that is cut. */
+  .lesson-title .visually-hidden {
+    left: 0;
+  }
+
+  .book-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    margin-top: 24px;
+
+    a:not(.btn) {
+      padding-block: 10px;
+    }
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 1.5em;
+
+    li {
+      padding: 10px 0 10px 8px;
+      line-height: 1.45;
+    }
+
+    ::marker {
+      color: var(--soft);
+      font-variant-numeric: normal; /* the default for list numbers leaves a gap before the full stop in this font */
+    }
+  }
+
+  h3 + .steps,
+  .contents-title + * {
+    margin-top: 16px;
+  }
+
+  .paper [role="alert"] .btn {
+    margin-top: 16px;
+  }
+
+  /* Next to the left page, everybody knows what the list is. On a phone it is on its own. */
+  @media (min-width: 761px) {
+    .contents-title {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .contents-title + * {
+      margin-top: 0;
+    }
+  }
+}

@@ -189,11 +189,11 @@
     }
 
     &::-webkit-progress-value {
-      background: var(--green);
+      background: var(--navy);
     }
 
     &::-moz-progress-bar {
-      background: var(--green);
+      background: var(--navy);
     }
   }
 }

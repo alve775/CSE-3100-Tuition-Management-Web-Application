@@ -23,7 +23,7 @@
     font: 400 18px/1.4 var(--text);
 
     &:focus-visible {
-      border-bottom-color: var(--green);
+      border-bottom-color: var(--navy);
       outline-offset: 0;
     }
 
@@ -74,10 +74,10 @@
   ::file-selector-button {
     margin-inline-end: 14px;
     padding: 7px 16px;
-    border: 1px solid var(--green);
+    border: 1px solid var(--navy);
     border-radius: 2px;
     background: transparent;
-    color: var(--green);
+    color: var(--navy);
     font: 500 16px/1.4 var(--sans);
     cursor: pointer;
   }

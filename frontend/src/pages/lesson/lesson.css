@@ -76,7 +76,7 @@
     color: inherit;
 
     &:focus-visible {
-      outline-color: currentColor; /* green would be lost on this dark ground */
+      outline-color: currentColor; /* navy would be lost on this dark ground */
     }
   }
 }

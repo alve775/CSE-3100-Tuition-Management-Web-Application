@@ -4,8 +4,9 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { afterEach, beforeEach, vi } from "vitest";
 
-// jsdom has no matchMedia, but react-hot-toast calls it when it shows a message.
-window.matchMedia = () => ({ matches: false });
+// jsdom has no matchMedia, but some components and react-hot-toast ask it about the device.
+// This is a computer with a wide window. See deviceIs() in helpers.jsx for another one.
+window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 // It has no scrolling either, and ScrollToTop.jsx uses it.
 window.scrollTo = () => {};
 

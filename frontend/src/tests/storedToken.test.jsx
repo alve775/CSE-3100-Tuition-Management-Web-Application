@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import axios from "axios";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ann, networkError, openApp, serverError } from "./helpers.jsx";
@@ -21,7 +21,8 @@ describe("Stored token", () => {
     answerUserRequest(() => ({ data: { user: ann } }));
     openApp("/");
 
-    expect(await screen.findByRole("link", { name: "Account" })).toBeInTheDocument();
+    const mainNav = screen.getByRole("navigation", { name: "Main" });
+    expect(await within(mainNav).findByRole("link", { name: "Account" })).toBeInTheDocument();
     expect(axios.get).toHaveBeenCalledWith("http://api.test/api/user/me", {
       headers: { token: "saved-token" },
     });
@@ -31,8 +32,9 @@ describe("Stored token", () => {
     answerUserRequest(() => Promise.reject(serverError(401, "Please Login")));
     openApp("/");
 
-    // The "Log in" link appears once the check is finished.
-    expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
+    // The "Log in" link in the header appears once the check is finished.
+    const mainNav = screen.getByRole("navigation", { name: "Main" });
+    expect(await within(mainNav).findByRole("link", { name: "Log in" })).toBeInTheDocument();
     expect(localStorage.getItem("token")).toBeNull();
   });
 

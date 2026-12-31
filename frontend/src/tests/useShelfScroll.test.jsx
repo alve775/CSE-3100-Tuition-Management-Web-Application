@@ -89,22 +89,24 @@ describe("useShelfScroll", () => {
     expect(ends()).toBe("<-");
   });
 
-  it("moves about a viewport per click, keeping an overlap", () => {
+  it("moves half a shelf per click, so that no book stays behind the curtains", () => {
     render(<TestShelf resetKey={1} />);
     const forward = screen.getByRole("button", { name: "Forward" });
     const back = screen.getByRole("button", { name: "Back" });
 
     fireEvent.click(forward);
-    expect(track().scrollLeft).toBe(320);
+    expect(track().scrollLeft).toBe(200);
     expect(ends()).toBe("<>");
 
+    // The last step is shorter when there is less shelf left.
+    scrollToLeft(500);
     fireEvent.click(forward);
     expect(track().scrollLeft).toBe(600);
     expect(ends()).toBe("<-");
     expect(forward).toBeDisabled();
 
     fireEvent.click(back);
-    expect(track().scrollLeft).toBe(280);
+    expect(track().scrollLeft).toBe(400);
     expect(ends()).toBe("<>");
   });
 
@@ -114,16 +116,66 @@ describe("useShelfScroll", () => {
     element.scrollTo = vi.fn();
 
     fireEvent.click(screen.getByRole("button", { name: "Forward" }));
-    expect(element.scrollTo).toHaveBeenLastCalledWith({ left: 320, behavior: "smooth" });
+    expect(element.scrollTo).toHaveBeenLastCalledWith({ left: 200, behavior: "smooth" });
 
     const original = window.matchMedia;
     window.matchMedia = (query) => ({ matches: query.includes("reduce"), media: query });
     try {
       fireEvent.click(screen.getAllByRole("button", { name: "Forward" }).at(-1));
-      expect(element.scrollTo).toHaveBeenLastCalledWith({ left: 320, behavior: "instant" });
+      expect(element.scrollTo).toHaveBeenLastCalledWith({ left: 200, behavior: "instant" });
     } finally {
       window.matchMedia = original;
     }
+  });
+
+  it("brings a book with the keyboard focus out from behind the curtains, but not a clicked one", async () => {
+    render(
+      <TestShelf resetKey={1}>
+        <a href="/courses/c1">Algebra</a>
+      </TestShelf>
+    );
+    const book = screen.getByRole("link", { name: "Algebra" });
+    book.scrollIntoView = vi.fn();
+    // jsdom can't tell the keyboard from a click here, so the test says which one it is.
+    const focusVisible = vi.spyOn(book, "matches").mockReturnValue(false);
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+    fireEvent.focusIn(book);
+    await nextFrame();
+    expect(book.scrollIntoView).not.toHaveBeenCalled();
+
+    focusVisible.mockReturnValue(true);
+    fireEvent.focusIn(book);
+    expect(focusVisible).toHaveBeenLastCalledWith(":focus-visible");
+    await nextFrame();
+    expect(book.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "center" });
+  });
+
+  it("does not move the shelf when somebody returns from another tab", async () => {
+    render(
+      <TestShelf resetKey={1}>
+        <a href="/courses/c1">Algebra</a>
+      </TestShelf>
+    );
+    const book = screen.getByRole("link", { name: "Algebra" });
+    vi.spyOn(book, "matches").mockReturnValue(true);
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+    act(() => book.focus());
+    await nextFrame();
+    book.scrollIntoView = vi.fn();
+
+    // The browser says that the book loses the focus and gets it again, but it stays the active one.
+    fireEvent.focusOut(book);
+    fireEvent.focusIn(book);
+    await nextFrame();
+    expect(book.scrollIntoView).not.toHaveBeenCalled();
+
+    // Going somewhere else on the page and coming back is a real move.
+    act(() => screen.getByRole("button", { name: "Forward" }).focus());
+    act(() => book.focus());
+    await nextFrame();
+    expect(book.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
   it("returns to the start when resetKey changes", () => {
@@ -193,5 +245,6 @@ describe("useShelfScroll", () => {
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(removeWindowListener).toHaveBeenCalledWith("resize", expect.any(Function));
     expect(removeTrackListener).toHaveBeenCalledWith("scroll", scrollHandler);
+    expect(removeTrackListener).toHaveBeenCalledWith("focusin", expect.any(Function));
   });
 });

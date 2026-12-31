@@ -3,22 +3,29 @@
 .shelf {
   --unit: clamp(0.58px, 0.058vw, 0.98px);
   --row-height: calc(600 * var(--unit));
+  --board-bottom: 80px;
+  /* The open curtains cover 15.2% on each side. The first and the last book stand beside them. */
+  --clear-of-curtains: 15.5%;
   position: relative;
   min-width: 0;
-  padding-bottom: 80px;
+  padding-bottom: var(--board-bottom);
   isolation: isolate;
 }
 
+/* Without books there are no scroll arrows, so the board needs no room for them below it. */
 .shelf-empty {
-  --row-height: clamp(80px, 14vw, 240px);
+  --board-bottom: 36px;
 }
 
 .shelf-track {
   position: relative;
+  z-index: 1;
   overflow-x: auto;
   scrollbar-width: none;
-  scroll-padding-inline: 14px;
+  scroll-padding-inline: var(--clear-of-curtains);
   overscroll-behavior-inline: contain;
+  /* Books that scroll away stay behind the open curtains, and don't come out on the other side. */
+  clip-path: inset(0 8%);
 
   &::-webkit-scrollbar {
     display: none;
@@ -37,13 +44,13 @@
   width: max-content;
   min-width: 100%;
   height: var(--row-height);
-  padding: 0 calc(36 * var(--unit)) calc(16 * var(--unit));
+  padding: 0 var(--clear-of-curtains) calc(16 * var(--unit));
 }
 
 /* A lightly oiled wooden ledge, with a top plane and a narrow front edge. */
 .shelf-board {
   position: absolute;
-  bottom: 80px;
+  bottom: var(--board-bottom);
   width: 100%;
   height: calc(42 * var(--unit));
   background: linear-gradient(#b7a08a, #e2ccb1 78%, #e7d4bc);
@@ -61,8 +68,10 @@
   background:
     repeating-linear-gradient(0.4deg, #73512b13 0 1px, transparent 1px 4px),
     linear-gradient(95deg, #cfb394, #c1a081 40%, #d0b396 75%, #ba997b);
-  box-shadow: 0 3px 3px #38291826, 6px 14px 19px -5px #1c211746, 9px 26px 38px -9px #24312940;
+  box-shadow: 0 3px 3px #38291826, 6px 14px 19px -5px #1c1f2846, 9px 26px 38px -9px #20273640;
 }
+
+/* ---------- Book spines ---------- */
 
 .spine {
   --edge: calc(6 * var(--unit));
@@ -77,22 +86,27 @@
     linear-gradient(90deg, #0004, #ffffff0b 6%, #fff0 14%, #0000 84%, #0001 94%, #0005),
     repeating-linear-gradient(0deg, #ffffff04 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, #00000007 0 1px, transparent 1px 3px);
-  box-shadow:
-    inset 0 2px 2px #fff2, inset 0 -3px 3px #0005,
-    1px 2px 3px #17130ea6, 8px -3px 14px #15201821;
+  /* The light comes from the left, as on the curtains: a dark line at the edge, and a soft shadow
+     on the wall. It stays above the lower edge, because a scrolling row cuts off what is below. */
+  --shadow:
+    1px 2px 3px #17130ea6,
+    calc(18 * var(--unit)) calc(-4 * var(--unit)) calc(16 * var(--unit)) calc(-10 * var(--unit)) #161b2440,
+    calc(44 * var(--unit)) calc(-6 * var(--unit)) calc(30 * var(--unit)) calc(-22 * var(--unit)) #161b2438;
+  box-shadow: inset 0 2px 2px #fff2, inset 0 -3px 3px #0005, var(--shadow);
   transition: color 0.2s;
 
-  /* Lean against the next book. Its top corner meets the next spine. */
-  &:first-child {
+  /* Lean against the next book when there are two or more. A single book stands straight.
+     Leaning any further, six books would need more room than there is between the curtains. */
+  &:first-child:not(:only-child) {
     transform-origin: bottom right;
-    transform: rotate(10deg);
-    margin-right: calc(78 * var(--unit));
+    transform: rotate(8deg);
+    margin-right: calc(63 * var(--unit));
   }
 
   &:focus-visible,
   &:hover {
     color: #fff3d0;
-    box-shadow: inset 0 0 32px #fff2, 1px 2px 3px #17130ea6;
+    box-shadow: inset 0 0 32px #fff2, var(--shadow);
   }
 
   &:focus-visible {
@@ -153,26 +167,6 @@
   font: 400 calc(var(--type-size) * var(--unit))/1.45 var(--display);
 }
 
-/* A single volume rests against a curved green bookend. */
-.bookend {
-  position: relative;
-  width: calc(154 * var(--unit));
-  height: calc(228 * var(--unit));
-  margin-left: calc(-58 * var(--unit));
-  transform: skewX(-10deg);
-  border-radius: 3px 100% 3px 3px;
-  background: var(--green);
-  box-shadow: inset -6px 0 3px #0003, inset 2px 1px 2px #fff3, 2px 3px 4px #0005;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 7% 10% 6% 8%;
-    border: 1px solid var(--foil);
-    border-radius: inherit;
-  }
-}
-
 .shelf-controls {
   position: absolute;
   bottom: 0;
@@ -188,7 +182,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--green);
+    color: var(--navy);
     cursor: pointer;
 
     &:disabled {

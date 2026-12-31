@@ -1,6 +1,7 @@
 import TryCatch from "../middlewares/TryCatch.js";
 import { editableBy } from "../middlewares/courseAccess.js";
 import { deleteStoredFile, deleteUpload, storedPath } from "../middlewares/multer.js";
+import { readDuration } from "../middlewares/videoDuration.js";
 import { Courses, courseOrder } from "../models/course.js";
 import { Enrollment } from "../models/enrollment.js";
 import { Lecture } from "../models/lecture.js";
@@ -160,6 +161,7 @@ export const addLecture = TryCatch(async(req, res) => {
             title,
             description,
             video: storedPath(video),
+            duration: await readDuration(video.path),
             course: req.course._id
         });
     } catch (error) {
@@ -186,8 +188,12 @@ export const addLecture = TryCatch(async(req, res) => {
 
 export const updateLecture = TryCatch(async(req, res) => {
     const {title, description} = req.body;
+    const changes = {title, description};
 
-    const lecture = await saveChanges(Lecture, req.lecture._id, {title, description}, "video", req.file);
+    // Also when it can't be read. Then null replaces the length of the old video.
+    if(req.file) changes.duration = await readDuration(req.file.path);
+
+    const lecture = await saveChanges(Lecture, req.lecture._id, changes, "video", req.file);
 
     if(!lecture) {
         return res.status(404).json({

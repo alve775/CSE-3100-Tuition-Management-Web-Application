@@ -29,3 +29,15 @@ export function coverTitleSize(title) {
   const longestWord = Math.max(...title.split(/\s+/).map(textWidth));
   return Math.max(5, Math.min(byLength, room / longestWord));
 }
+
+// Bangla letters reach further up and down than Latin ones. Where a text is cut below its last
+// line, they need a higher line.
+export const hasTallLetters = (text) =>
+  /(?=[\p{L}\p{M}])[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text);
+
+// A name on the library card, in pixels. The line for it is 326 pixels long. The pen font only
+// has Latin letters. Others come from another font, where the same size looks a lot larger.
+export function nameSize(name) {
+  const largest = hasTallLetters(name) ? 30 : 44;
+  return Math.min(largest, Math.max(24, 326 / textWidth(name)));
+}

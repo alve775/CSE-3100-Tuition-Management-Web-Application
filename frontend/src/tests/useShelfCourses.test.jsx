@@ -86,17 +86,33 @@ function mountShelf(initialVisible = true) {
 }
 
 describe("useShelfCourses", () => {
-  it("returns the full catalogue for visitors with original cloths and no unrelated fetches", async () => {
-    answerGet({ "/api/course/all": { courses: [algebra, physics, chemistry] } });
-    const app = mountShelf();
-    expect(app.shelf.loading).toBe(true);
-    await app.loaded();
+  it("gives a visitor an empty personal shelf even while the catalogue is loading", async () => {
+    const catalogue = laterAnswer();
+    axios.get.mockImplementation((url) => {
+      if (url.endsWith("/api/course/all")) return catalogue.promise;
+      throw new Error(`Unexpected ${url}`);
+    });
 
-    expect(app.shelf.error).toBe("");
-    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1", "c2", "c3"]);
-    expect(app.shelf.courses.map(({ cloth }) => cloth)).toEqual([clothFor(0), clothFor(1), clothFor(2)]);
+    const app = mountShelf();
+    await waitFor(() => expect(app.me.loading).toBe(false));
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "" });
     expect(callsTo("/api/my/courses")).toHaveLength(0);
-    expect(callsTo("/api/teach/courses")).toHaveLength(0);
+
+    // Even when the catalogue arrives, the visitor's personal shelf stays empty.
+    await catalogue.answer({ courses: [algebra, physics] });
+    await waitFor(() => expect(app.catalogue.loading).toBe(false));
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "" });
+    expect(callsTo("/api/my/courses")).toHaveLength(0);
+  });
+
+  it("does not report catalogue errors for a visitor", async () => {
+    answerGet({ "/api/course/all": serverError(500, "Database is down") });
+    const app = mountShelf();
+    await app.loaded();
+    await waitFor(() => expect(app.catalogue.loading).toBe(false));
+
+    expect(app.catalogue.error).toBe("Database is down");
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "" });
   });
 
   it("returns the full catalogue for admins and ignores enrollment failures", async () => {
@@ -137,6 +153,7 @@ describe("useShelfCourses", () => {
       "/api/my/courses": { courses: [newest, joined] },
     });
     const app = mountShelf();
+    expect(app.shelf).toMatchObject({ courses: [], loading: true, error: "" });
     await app.loaded();
 
     expect(app.shelf.error).toBe("");
@@ -168,7 +185,37 @@ describe("useShelfCourses", () => {
     expect(studentApp.shelf).toMatchObject({ courses: [], loading: false, error: "" });
   });
 
-  it("never flashes catalogue courses while auth or enrollments are still resolving", async () => {
+  it("confirms an empty student shelf without waiting for the catalogue", async () => {
+    const catalogue = laterAnswer();
+    axios.get.mockImplementation((url) => {
+      if (url.endsWith("/api/user/me")) return Promise.resolve({ data: { user: ann } });
+      if (url.endsWith("/api/my/courses")) return Promise.resolve({ data: { courses: [] } });
+      if (url.endsWith("/api/course/all")) return catalogue.promise;
+      throw new Error(`Unexpected ${url}`);
+    });
+    localStorage.setItem("token", "saved-token");
+
+    const app = mountShelf();
+    await app.loaded();
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "" });
+    expect(app.catalogue.loading).toBe(true);
+  });
+
+  it("ignores catalogue errors for a student with no enrollments", async () => {
+    answerGet({
+      ...asUser(ann),
+      "/api/course/all": serverError(500, "Catalogue down"),
+      "/api/my/courses": { courses: [] },
+    });
+    const app = mountShelf();
+    await app.loaded();
+    await waitFor(() => expect(app.catalogue.loading).toBe(false));
+
+    expect(app.catalogue.error).toBe("Catalogue down");
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "" });
+  });
+
+  it("keeps the shelf loading while auth is still resolving and never flashes catalogue courses", async () => {
     localStorage.setItem("token", "saved-token");
     const userReply = laterAnswer();
     const myReply = laterAnswer();
@@ -200,7 +247,8 @@ describe("useShelfCourses", () => {
     answerGet({ "/api/course/all": { courses: [algebra, physics] } });
     const app = mountShelf();
     await app.loaded();
-    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1", "c2"]);
+    await waitFor(() => expect(app.catalogue.loading).toBe(false));
+    expect(app.shelf).toMatchObject({ loading: false, error: "", courses: [] });
 
     // Visitor logs in as student Ann: must go straight to loading, never flash catalogue or empty-ready.
     const annEnrollments = laterAnswer();
@@ -219,7 +267,7 @@ describe("useShelfCourses", () => {
     expect(app.renders.some(({ loading, ids }) => !loading && ids.includes("c1"))).toBe(false);
     expect(app.renders.some(({ loading, ids }) => !loading && ids.length === 0)).toBe(false);
 
-    // Cross-tab token swap to instructor Ivy: must stay loading until Ivy resolves, never flash visitor catalogue or Ann's c2.
+    // Cross-tab token swap to instructor Ivy: must stay loading until Ivy resolves, never flash visitor shelf or Ann's c2.
     const ivyUser = laterAnswer();
     axios.get.mockImplementation((url) => {
       if (url.endsWith("/api/user/me")) return ivyUser.promise;
@@ -238,54 +286,101 @@ describe("useShelfCourses", () => {
     expect(app.shelf).toMatchObject({ loading: false, error: "", courses: [] });
     expect(app.renders.some(({ ids }) => ids.length > 0)).toBe(false);
 
-    // Logout returns to visitor catalogue cleanly.
+    // Logout returns to an empty visitor shelf.
     await act(async () => app.me.logoutUser(() => {}));
     await app.loaded();
-    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1", "c2"]);
+    expect(app.shelf).toMatchObject({ loading: false, error: "", courses: [] });
+    expect(app.renders.some(({ ids }) => ids.length > 0)).toBe(false);
   });
 
-  it("reports catalogue errors and retries cleanly for visitors and instructors", async () => {
-    answerGet({ "/api/course/all": serverError(500, "Database is down") });
+  it("reports catalogue errors for instructors and retries cleanly", async () => {
+    answerGet({
+      ...asUser(ivy),
+      "/api/course/all": serverError(500, "Database is down"),
+    });
     const app = mountShelf();
     await app.loaded();
     expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Database is down" });
 
-    answerGet({ "/api/course/all": { courses: [algebra] } });
+    axios.get.mockClear();
+    const ownedPhysics = { ...physics, owner: ivy._id };
+    answerGet({
+      ...asUser(ivy),
+      "/api/course/all": { courses: [algebra, ownedPhysics] },
+    });
+    await act(async () => app.shelf.retry());
+    await app.loaded();
+    expect(app.shelf.error).toBe("");
+    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c2"]);
+  });
+
+  it("reports catalogue errors for admins and retries cleanly", async () => {
+    answerGet({
+      ...asUser(adam),
+      "/api/course/all": serverError(500, "Database is down"),
+    });
+    const app = mountShelf();
+    await app.loaded();
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Database is down" });
+
+    axios.get.mockClear();
+    answerGet({
+      ...asUser(adam),
+      "/api/course/all": { courses: [algebra, physics] },
+    });
+    await act(async () => app.shelf.retry());
+    await app.loaded();
+    expect(app.shelf.error).toBe("");
+    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1", "c2"]);
+  });
+
+  it("reports catalogue errors for a student with enrollments and retries it", async () => {
+    answerGet({
+      ...asUser(ann),
+      "/api/course/all": serverError(500, "Catalogue down"),
+      "/api/my/courses": { courses: [started] },
+    });
+    const app = mountShelf();
+    await app.loaded();
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Catalogue down" });
+
+    axios.get.mockClear();
+    answerGet({
+      ...asUser(ann),
+      "/api/course/all": { courses: [algebra, physics] },
+      "/api/my/courses": { courses: [started] },
+    });
     await act(async () => app.shelf.retry());
     await app.loaded();
     expect(app.shelf.error).toBe("");
     expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1"]);
+    expect(callsTo("/api/course/all")).toHaveLength(1);
+    expect(callsTo("/api/my/courses")).toHaveLength(0);
   });
 
-  it.each(["/api/course/all", "/api/my/courses"])(
-    "reports %s error for students and retries only the failed request",
-    async (failingPath) => {
-      answerGet({
-        ...asUser(ann),
-        "/api/course/all": { courses: [algebra, physics] },
-        "/api/my/courses": { courses: [started] },
-        [failingPath]: serverError(500, "Service down"),
-      });
-      const app = mountShelf();
-      await app.loaded();
-      expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Service down" });
+  it("reports enrollment errors for a student and retries enrollments", async () => {
+    answerGet({
+      ...asUser(ann),
+      "/api/course/all": { courses: [algebra, physics] },
+      "/api/my/courses": serverError(500, "Enrollments down"),
+    });
+    const app = mountShelf();
+    await app.loaded();
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Enrollments down" });
 
-      axios.get.mockClear();
-      answerGet({
-        ...asUser(ann),
-        "/api/course/all": { courses: [algebra, physics] },
-        "/api/my/courses": { courses: [started] },
-      });
-      await act(async () => app.shelf.retry());
-      await app.loaded();
-
-      expect(app.shelf.error).toBe("");
-      expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1"]);
-      expect(callsTo(failingPath)).toHaveLength(1);
-      const otherPath = failingPath === "/api/course/all" ? "/api/my/courses" : "/api/course/all";
-      expect(callsTo(otherPath)).toHaveLength(0);
-    }
-  );
+    axios.get.mockClear();
+    answerGet({
+      ...asUser(ann),
+      "/api/course/all": { courses: [algebra, physics] },
+      "/api/my/courses": { courses: [started] },
+    });
+    await act(async () => app.shelf.retry());
+    await app.loaded();
+    expect(app.shelf).toMatchObject({ loading: false, error: "" });
+    expect(app.shelf.courses.map(({ _id }) => _id)).toEqual(["c1"]);
+    expect(callsTo("/api/my/courses")).toHaveLength(1);
+    expect(callsTo("/api/course/all")).toHaveLength(0);
+  });
 
   it("retries both catalogue and enrollments when both fail for a student", async () => {
     answerGet({
@@ -295,7 +390,7 @@ describe("useShelfCourses", () => {
     });
     const app = mountShelf();
     await app.loaded();
-    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Catalogue down" });
+    expect(app.shelf).toMatchObject({ courses: [], loading: false, error: "Enrollments down" });
 
     axios.get.mockClear();
     answerGet({

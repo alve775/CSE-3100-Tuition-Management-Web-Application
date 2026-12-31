@@ -49,7 +49,7 @@ const ConfirmDialog = ({
     <dialog
       ref={dialog}
       className="confirm-dialog"
-      style={{ "--cloth": danger ? "var(--ox)" : "var(--green)" }}
+      style={{ "--cloth": danger ? "var(--ox)" : "var(--navy)" }}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
       onCancel={(event) => busy && event.preventDefault()}

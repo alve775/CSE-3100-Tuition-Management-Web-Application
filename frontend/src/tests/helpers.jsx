@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axios, { AxiosError } from "axios";
+import { vi } from "vitest";
 import App from "../App.jsx";
 import { UserContextProvider } from "../components/context/UserContext.jsx";
 
@@ -26,6 +27,26 @@ export function openApp(url) {
     </UserContextProvider>
   );
   return userEvent.setup();
+}
+
+// Opens the page on another device. "narrow" is a phone, and "lessMotion" is the setting for
+// people who don't like movement. Call the result with new values to turn or resize the device,
+// inside act().
+export function deviceIs(device) {
+  let current = device;
+  const listeners = new Set();
+  vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    get matches() {
+      return Boolean(query.includes("reduced-motion") ? current.lessMotion : current.narrow);
+    },
+    addEventListener: (_, listener) => listeners.add(listener),
+    removeEventListener: (_, listener) => listeners.delete(listener),
+  }));
+
+  return (next) => {
+    current = next;
+    listeners.forEach((listener) => listener());
+  };
 }
 
 // The error axios throws when the server answers with a status like 400 or 500.

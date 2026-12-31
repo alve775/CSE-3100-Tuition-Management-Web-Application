@@ -36,7 +36,9 @@ course page says "No payment is taken on this site."
 - **User**: `role` is `user`, `instructor` or `admin`. The never used field `subscription` goes away.
 - **Courses**: new field `owner`, the id of the account that added it. Older courses have none, and only
   admins can edit those. `image` is no longer required, because every course already gets a drawn cover.
-- **Lecture**: unchanged. Lessons are in the order in which they were added.
+- **Lecture**: new field `duration`, the length of the video in seconds. The server reads it from the file,
+  and it is null if the file does not tell. Older lessons get theirs when the server starts. Lessons are in
+  the order in which they were added.
 - **Enrollment** (new): `user`, `course`, `done` (ids of finished lessons), `createdAt`. A user has at
   most one per course, and the database enforces that.
 

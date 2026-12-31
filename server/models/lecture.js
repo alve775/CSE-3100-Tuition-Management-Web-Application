@@ -13,6 +13,10 @@ const schema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // How long the video is, in seconds. Null or missing if nobody knows.
+  duration: {
+    type: Number,
+  },
   course: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Courses",

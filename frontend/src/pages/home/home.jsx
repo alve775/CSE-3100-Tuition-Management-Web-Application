@@ -1,93 +1,178 @@
 import { Link } from "react-router-dom";
 import "./home.css";
 import CourseVolume from "../../components/book/CourseVolume.jsx";
-import LessonList from "../../components/book/LessonList.jsx";
-import OpenBook from "../../components/book/OpenBook.jsx";
 import Shelf from "../../components/book/Shelf.jsx";
-import { useLessons } from "../../components/book/useLessons.js";
+import { CoursesData } from "../../components/context/CoursesContext.jsx";
+import { MyCoursesData } from "../../components/context/MyCoursesContext.jsx";
 import { UserData } from "../../components/context/UserContext.jsx";
 import { usePageTitle } from "../../usePageTitle.js";
+import Cabinet from "./Cabinet.jsx";
+import LibraryCard from "./LibraryCard.jsx";
+import LookInside from "./LookInside.jsx";
 import { useShelfCourses } from "./useShelfCourses.js";
 
-function introduction(role, empty) {
-  if (role === "instructor") {
-    return empty
-      ? ["Your first book belongs here.", "Add a course, then upload its first lesson."]
-      : ["The courses you teach.", "Open a book to review its lessons or edit the course."];
-  }
-  if (role === "user") {
-    return empty
-      ? ["Your shelf is ready.", "Choose a course to put your first book here."]
-      : ["Pick up where you left off.", "Open any course on your shelf to continue learning."];
-  }
-  if (role === "admin") {
-    return empty
-      ? ["Your first book belongs here.", "Add the first course to the library."]
-      : ["The course library.", "Open a book to review its lessons or manage the course."];
-  }
-  return [
-    "Take one subject and learn it properly.",
-    empty ? "There are no courses yet." : "A small library of online courses. Pick a volume and start at page one.",
-  ];
-}
-
 const Home = () => {
-  const { user } = UserData();
-  const { courses: books, loading, error, retry } = useShelfCourses();
-  const [firstCourse] = books;
-  const [heading, description] = introduction(user?.role, !firstCourse && !loading && !error);
-  const canAdd = user?.role === "instructor" || (user?.role === "admin" && !firstCourse);
-  const { lessons, failed } = useLessons(firstCourse?._id);
+  const { user, loading: userLoading } = UserData();
+  const {
+    courses: books,
+    loading: shelfLoading,
+    error: shelfError,
+    retry: retryShelf,
+  } = useShelfCourses();
+  const {
+    courses: catalogue,
+    loading: catalogueLoading,
+    error: catalogueError,
+    loadCourses,
+  } = CoursesData();
+  const { entries } = MyCoursesData();
+
+  const isStudent = user?.role === "user";
+  const isInstructor = user?.role === "instructor";
+  const isAdmin = user?.role === "admin";
+
   usePageTitle();
+
+  if (userLoading) {
+    return <p className="page-message" role="status">Loading...</p>;
+  }
+
+  const catalogueEmpty = !catalogueLoading && !catalogueError && catalogue.length === 0;
+
+  let heading;
+  let description;
+  let actions;
+
+  if (!user) {
+    heading = "Take one subject and learn it properly.";
+    description = catalogueEmpty
+      ? "Every student has a shelf here. There are no courses in the library yet."
+      : "Every student has a shelf here. Log in to open the curtains on yours, or choose your first course from the library.";
+    actions = catalogueEmpty ? (
+      <>
+        <Link to="/login" className="btn">Log in</Link>
+        <Link to="/register">Create account</Link>
+      </>
+    ) : (
+      <>
+        <Link to="/courses" className="btn">Browse courses</Link>
+        <Link to="/login">Log in</Link>
+      </>
+    );
+  } else if (isStudent) {
+    if (books.length === 0) {
+      heading = "Your shelf is ready.";
+      description = catalogueEmpty
+        ? "There are no courses in the library yet. When you take one, its book will appear here."
+        : "Choose a course and its book will appear here.";
+      actions = !catalogueEmpty ? <Link to="/courses" className="btn">Browse courses</Link> : null;
+    } else {
+      heading = "Your shelf.";
+      description = "Open a book to carry on with your lessons.";
+      actions = (
+        <>
+          <Link to="/my-courses" className="btn">My courses</Link>
+          <Link to="/courses">Browse courses</Link>
+        </>
+      );
+    }
+  } else if (isInstructor) {
+    if (books.length === 0) {
+      heading = "Your first book belongs here.";
+      description = "Add a course, then upload its first lesson.";
+      actions = (
+        <>
+          <Link to="/teach/new" className="btn">Add a course</Link>
+          {!catalogueEmpty && <Link to="/courses">Browse courses</Link>}
+        </>
+      );
+    } else {
+      heading = "The courses you teach.";
+      description = "Open a book to review its lessons or edit the course.";
+      actions = (
+        <>
+          <Link to="/teach/new" className="btn">Add a course</Link>
+          <Link to="/teach">Teach</Link>
+        </>
+      );
+    }
+  } else if (isAdmin) {
+    if (books.length === 0) {
+      heading = "The library is ready.";
+      description = "Add the first course to the library.";
+      actions = <Link to="/teach/new" className="btn">Add a course</Link>;
+    } else {
+      heading = "The course library.";
+      description = "Open a book to review its lessons or manage the course.";
+      actions = (
+        <>
+          <Link to="/teach/new" className="btn">Add a course</Link>
+          <Link to="/teach">Teach</Link>
+        </>
+      );
+    }
+  }
+
+  const enrolledIds = new Set(entries.map((entry) => entry.course));
+  const availableCourses = isStudent
+    ? catalogue.filter((course) => !enrolledIds.has(course._id))
+    : catalogue;
+  const showLibrary = !user || isStudent;
 
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
           <h1>{heading}</h1>
-          {loading ? (
+          {shelfLoading ? (
             <p role="status">Loading your shelf...</p>
-          ) : error ? (
-            <p role="alert">The shelf could not be loaded. {error}</p>
+          ) : shelfError ? (
+            <p role="alert">
+              {`${isAdmin ? "The library" : "Your shelf"} could not be loaded. ${shelfError}`}
+            </p>
           ) : (
             <p>{description}</p>
           )}
           <div className="hero-actions">
-            {error && <button type="button" className="btn" onClick={retry}>Try again</button>}
-            {canAdd && !error && !loading && <Link to="/teach/new" className="btn">Add a course</Link>}
-            <Link to="/courses" className={error || (canAdd && !loading) ? undefined : "btn"}>Browse courses</Link>
+            {shelfError ? (
+              <>
+                <button type="button" className="btn" onClick={retryShelf}>Try again</button>
+                {!catalogueError && <Link to="/courses">Browse courses</Link>}
+              </>
+            ) : (
+              actions
+            )}
           </div>
         </div>
-        <Shelf courses={books} />
+        <Shelf courses={books} owner={user?._id} loading={shelfLoading} />
       </section>
 
-      {firstCourse && (
-        <>
-          <section className="container home-courses">
-            <h2>On the shelf now</h2>
-            <div className="volumes">
-              {books.slice(0, 4).map((course) => (
-                <CourseVolume key={course._id} course={course} />
-              ))}
-            </div>
-          </section>
-
-          <section className="container home-inside">
-            <h2>Open one and look inside</h2>
-            <OpenBook
-              color={firstCourse.cloth.color}
-              left={
-                <>
-                  <h3>{firstCourse.title}</h3>
-                  <p>{firstCourse.description}</p>
-                  <Link to={`/courses/${firstCourse._id}`} className="btn">Open this course</Link>
-                </>
-              }
-              right={<LessonList lessons={lessons} failed={failed} limit={8} />}
-            />
-          </section>
-        </>
+      {!shelfLoading && !shelfError && (
+        <LookInside key={`${user?._id} ${books.length > 0}`} books={books} />
       )}
+
+      {showLibrary && (catalogueError && !shelfError ? (
+        <section className="container home-courses">
+          <h2>Available in the library</h2>
+          <p role="alert">The library could not be loaded. {catalogueError}</p>
+          <button type="button" className="btn" onClick={loadCourses}>Try again</button>
+        </section>
+      ) : !catalogueLoading && !catalogueError && availableCourses.length > 0 ? (
+        <section className="container home-courses">
+          <div className="page-head">
+            <h2>Available in the library</h2>
+            {availableCourses.length > 4 && <Link to="/courses">Browse courses</Link>}
+          </div>
+          <div className="volumes">
+            {availableCourses.slice(0, 4).map((course) => (
+              <CourseVolume key={course._id} course={course} />
+            ))}
+          </div>
+        </section>
+      ) : null)}
+
+      {catalogue.length > 0 && <Cabinet courses={catalogue} />}
+      <LibraryCard />
     </>
   );
 };

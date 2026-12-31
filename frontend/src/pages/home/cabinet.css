@@ -1,0 +1,434 @@
+/* The closed cabinet is a picture from art/cabinet, and every open drawer is made of a few flat
+   pieces in 3D. All sizes and places are in --unit, the unit of the scene behind that picture. */
+
+.cabinet-section {
+  padding-top: clamp(24px, 4vw, 56px);
+  padding-bottom: clamp(72px, 9vw, 120px);
+
+  .page-head p {
+    max-width: 36ch;
+    color: var(--soft);
+  }
+}
+
+.cabinet-place {
+  /* Where things are in the picture. art/cabinet/cabinet.py prints these numbers. */
+  --width: calc(var(--columns) * 1.485 + 0.545);
+  --margin: 0.04; /* the picture is that much wider on each side */
+  --picture-height: 3.7421;
+  --rows-end: 3.1888; /* below the second row of drawers */
+  --row-height: 1.243;
+  --first-row: 0.7461; /* the upper edge of its drawers */
+  --second-row: 1.9951;
+  --drawer-width: 1.3804;
+  --drawer-height: 1.1716;
+  --drawer-distance: 1.4897; /* from the middle of one drawer to the middle of the next */
+  --eye-distance: 18.94; /* the camera, from the front of the drawers */
+  --eye-height: 3.6579; /* and above the picture */
+
+  --unit: calc(100cqw / var(--width));
+  --card-width: min(318px, 82vw);
+  --card-height: 196px;
+
+  position: relative;
+  z-index: 0;
+  container-type: inline-size; /* makes 100cqw above mean "as wide as this box" */
+
+  /* The shadow on the floor */
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 3% calc(-0.13 * var(--unit));
+    height: calc(0.5 * var(--unit));
+    background: radial-gradient(closest-side, rgb(20 26 38 / 46%), rgb(20 26 38 / 18%) 55%, transparent);
+  }
+}
+
+.cabinet {
+  position: relative;
+  height: calc((var(--picture-height) + var(--row-height) * (var(--rows) - 2)) * var(--unit));
+  /* Above it is always room for the cards, so that nothing jumps when all drawers are closed. */
+  margin: calc(var(--card-height) + 40px - 0.33 * var(--unit)) calc(-1 * var(--margin) * var(--unit)) 0;
+
+  /* The picture in two parts: down to the end of the second row, and the rest. Between them
+     .cabinet-row repeats the second row as often as there are more subjects. */
+  &::before,
+  &::after {
+    content: "";
+  }
+
+  &::before,
+  &::after,
+  .cabinet-row {
+    position: absolute;
+    inset-inline: 0;
+    background: var(--picture) 0 0 / 100% auto no-repeat;
+  }
+
+  &::before {
+    top: 0;
+    height: calc(var(--rows-end) * var(--unit) + 1px); /* 1px over the next part, or a line would show */
+  }
+
+  &::after {
+    bottom: 0;
+    height: calc((var(--picture-height) - var(--rows-end)) * var(--unit));
+    background-position: 0 100%;
+  }
+
+  .cabinet-row {
+    top: calc((var(--rows-end) + var(--row-height) * (var(--row) - 2)) * var(--unit));
+    height: calc(var(--row-height) * var(--unit) + 1px);
+    background-position: 0 calc((var(--row-height) - var(--rows-end)) * var(--unit));
+  }
+}
+
+.drawers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- One drawer ---------- */
+
+.drawer {
+  /* Its middle, from the middle of the cabinet */
+  --x: calc((var(--column) - (var(--columns) - 1) / 2) * var(--drawer-distance));
+  /* Its upper edge in the picture, and on the website */
+  --from: calc(var(--first-row) + (var(--second-row) - var(--first-row)) * min(var(--row), 1));
+  --top: calc(var(--from) + var(--row-height) * max(var(--row) - 1, 0));
+}
+
+.drawer-hole,
+.drawer-box {
+  position: absolute;
+  top: calc(var(--top) * var(--unit));
+  left: calc(50% + (var(--x) - var(--drawer-width) / 2) * var(--unit));
+  width: calc(var(--drawer-width) * var(--unit));
+  height: calc(var(--drawer-height) * var(--unit));
+}
+
+.drawer-hole {
+  background: linear-gradient(#070302, #1a0f09 60%, #120a06);
+  opacity: 0;
+  transition: opacity 0.15s 0.4s;
+
+  /* The shadow of the open drawer on the ones around it */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: calc(0.16 * var(--unit)) calc(0.42 * var(--unit)) calc(0.5 * var(--unit))
+      calc(0.04 * var(--unit)) rgb(8 4 2 / 75%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+}
+
+/* We look from where the camera of the picture was, so a drawer that comes towards us gets larger
+   and lower, just like a real one. */
+.drawer-box {
+  --pull: 0;
+
+  transform: perspective(calc(var(--eye-distance) * var(--unit))) translateZ(calc(var(--pull) * var(--unit)));
+  transform-origin: calc((var(--drawer-width) / 2 - var(--x)) * var(--unit))
+    calc((-1 * var(--eye-height) - var(--top)) * var(--unit));
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.05, 0.2, 1);
+}
+
+.drawer.in-front {
+  .drawer-hole {
+    z-index: 1;
+  }
+
+  .drawer-box {
+    z-index: 2;
+  }
+}
+
+/* Also in front of one that is closing */
+.drawer.open {
+  .drawer-hole {
+    z-index: 3;
+  }
+
+  .drawer-hole,
+  .drawer-hole::after {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .drawer-box {
+    --pull: 1.75;
+    z-index: 4;
+  }
+}
+
+@media (hover: hover) {
+  .drawer:not(.open):has(.drawer-front:hover) {
+    .drawer-hole {
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    .drawer-box {
+      --pull: 0.12;
+    }
+  }
+}
+
+/* Cut out of the same picture. So a closed drawer looks as if it was not there. */
+.drawer-front {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--picture) no-repeat;
+  background-position: calc((var(--drawer-width) / 2 - var(--margin) - var(--width) / 2 - var(--x)) * var(--unit))
+    calc(-1 * var(--from) * var(--unit));
+  background-size: calc((var(--width) + 2 * var(--margin)) * var(--unit)) auto;
+  color: #2a2118;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid #f4efe0;
+    outline-offset: -5px;
+  }
+}
+
+.drawer-label {
+  --largest: clamp(14px, 0.121 * var(--unit), 17px);
+
+  position: absolute;
+  inset: 22% 13% auto;
+  display: grid;
+  align-content: center;
+  height: 31.5%;
+  /* So small that the longest word still fits next to the brass. A letter is about 0.6 em wide. */
+  font: 400 clamp(12px, 1.6 * var(--unit) / var(--longest-word), var(--largest)) / 1.25 var(--text);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+
+  &.long-name {
+    --largest: 14px;
+  }
+
+  > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  &.tall-letters {
+    line-height: 1.4;
+  }
+}
+
+.drawer-inside {
+  display: contents; /* its pieces have to be directly inside the box, or they are not in 3D */
+}
+
+/* A little behind the front. Exactly at the front, its edge would show as a line. */
+.drawer-side {
+  position: absolute;
+  top: calc(0.33 * var(--unit));
+  bottom: calc(0.05 * var(--unit));
+  width: calc(1.75 * var(--unit));
+  background: linear-gradient(90deg, #4a2d1c, #2a180e 70%, #150b06);
+
+  &.right {
+    left: calc(100% - 0.09 * var(--unit));
+    transform: translateZ(calc(-0.03 * var(--unit))) rotateY(90deg);
+    transform-origin: 0 50%;
+  }
+
+  &.left {
+    right: calc(100% - 0.09 * var(--unit));
+    transform: translateZ(calc(-0.03 * var(--unit))) rotateY(-90deg);
+    transform-origin: 100% 50%;
+  }
+}
+
+.drawer-card {
+  position: absolute;
+  inset: calc(0.2 * var(--unit)) calc(0.13 * var(--unit)) calc(0.1 * var(--unit));
+  border-radius: 2px;
+  background: linear-gradient(#fffdf3, #efe6cf 12%, #cfc3a6);
+  box-shadow: 0 -1px rgb(90 70 40 / 35%);
+  transform: translateZ(calc((-0.12 - 0.15 * var(--back)) * var(--unit)));
+
+  /* A few are not pushed all the way down. */
+  &:nth-child(3n) {
+    margin-top: calc(-0.012 * var(--unit));
+  }
+
+  &:nth-child(5n) {
+    margin-top: calc(0.01 * var(--unit));
+  }
+}
+
+/* ---------- The cards on top of the cabinet ---------- */
+
+.index-cards {
+  --space: 18px;
+  --row-width: calc(var(--count) * (var(--card-width) + var(--space)) - var(--space));
+  --side: var(--gutter);
+
+  position: absolute;
+  z-index: 1;
+  /* It scrolls sideways, and would cut the shadows of the cards without room around them. */
+  inset-inline: calc(var(--margin) * var(--unit) - var(--side));
+  bottom: calc(100% - 0.33 * var(--unit) - 34px);
+  display: flex;
+  gap: var(--space);
+  margin: 0;
+  padding: 24px 0 34px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-margin: 12px;
+  scrollbar-color: rgb(20 10 5 / 45%) transparent;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.index-card {
+  --tilt: -1deg;
+
+  position: relative;
+  flex: none;
+  width: var(--card-width);
+  height: var(--card-height);
+  padding: 0 22px;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 50% calc(100% - 20px), #3a2016 7px, transparent 8px),
+    linear-gradient(#b9626d, #b9626d) 0 64px / 100% 1px no-repeat,
+    linear-gradient(175deg, #fffdf6, #f5efdf);
+  box-shadow: 0 1px 2px rgb(20 10 5 / 30%), 0 12px 16px -6px rgb(20 10 5 / 50%);
+  font: 400 16px/1.5 var(--text);
+  rotate: var(--tilt);
+  transition: translate 0.25s;
+
+  &:nth-child(2n) {
+    --tilt: 0.7deg;
+  }
+
+  &:nth-child(3n) {
+    --tilt: -0.4deg;
+  }
+
+  /* Together they stand above their drawer, but never outside of the cabinet. */
+  &:first-child {
+    margin-left: clamp(
+      var(--side),
+      50% + var(--x) * var(--unit) - var(--row-width) / 2,
+      100% - var(--row-width) - var(--side)
+    );
+  }
+
+  &:last-child {
+    margin-right: var(--side);
+  }
+
+  &:hover {
+    translate: 0 -6px;
+  }
+
+  h3 {
+    display: grid;
+    align-content: center;
+    height: 64px;
+    font-size: 27px;
+    line-height: 1.2;
+  }
+
+  .long-title {
+    font-size: 20px;
+  }
+
+  h3 a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .tall-letters {
+    line-height: 1.4;
+  }
+
+  /* Lies over the whole card, so that a click anywhere on it opens the course */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  a:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--navy);
+      outline-offset: -6px;
+    }
+  }
+
+  p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  h3 + p {
+    margin-top: 8px;
+  }
+}
+
+.index-card-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.index-card-open {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.index-card-more {
+  display: grid;
+  place-items: center;
+  padding-bottom: 20px;
+  background:
+    radial-gradient(circle at 50% calc(100% - 20px), #3a2016 7px, transparent 8px),
+    linear-gradient(175deg, #fffdf6, #f5efdf);
+  font: 400 24px/1.2 var(--display);
+}
+
+.rising .index-card {
+  animation: card-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+
+  &:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  &:nth-child(n + 4) {
+    animation-delay: 0.15s;
+  }
+}
+
+@keyframes card-up {
+  from {
+    translate: 0 90px;
+    opacity: 0;
+  }
+}

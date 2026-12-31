@@ -11,8 +11,9 @@ The repository name says "Tuition Management", but the tuition features are not 
 
 - Sign up with a 6-digit code (OTP) sent by email
 - Log in, log out, and see your name and email on the account page
-- A bookshelf on the home page. Students see courses they joined and instructors see courses they teach. Visitors and admins see the full catalogue. Everyone can browse all courses.
-- A course list, and a page for each course with a list of its lessons. Both are open to everyone.
+- A personal bookshelf on the home page. Visitors see closed curtains in front of it. Logging in draws them open to reveal the courses a student joined, the courses an instructor teaches, or the full library for admins.
+- Below the shelf: a book whose pages you turn to look into the courses, a card cabinet with a drawer for every subject, and a library card. A visitor writes a name on the card and creates an account with it.
+- A course list, and a page for each course with a list of its lessons and the length of each video. Both are open to everyone.
 - An About page
 - Take a course, watch its lessons, tick them off and see how far you are
 - Add, edit and delete courses and their lessons
@@ -43,7 +44,7 @@ New accounts are students. An admin makes instructors on the People page.
 
 | Part | Main tools |
 |---|---|
-| Server | Node.js, Express 4, MongoDB with Mongoose, JWT, bcrypt, Zod, Multer (uploads), Nodemailer (email) |
+| Server | Node.js, Express 4, MongoDB with Mongoose, JWT, bcrypt, Zod, Multer (uploads), Mediabunny (length of a video), Nodemailer (email) |
 | Frontend | React 18, Vite, React Router, Axios |
 | Tests | Vitest, Supertest (server), Testing Library (frontend) |
 
@@ -54,11 +55,11 @@ server/
   index.js        starts the server: loads .env, connects to MongoDB, listens
   app.js          builds the Express app
   config/         checks that .env is complete
-  database/       MongoDB connection
+  database/       MongoDB connection, and the lengths of older videos
   routes/         API addresses
   validators/     rules for the data in each request
   controllers/    what each route does
-  middlewares/    login check, who may do what, uploads, rate limits, email, errors
+  middlewares/    login check, who may do what, uploads, length of a video, rate limits, email, errors
   models/         MongoDB data models
   scripts/        the command that makes an admin
   uploads/        uploaded files, created when the server starts, not in git
@@ -67,13 +68,14 @@ frontend/
   src/App.jsx     page addresses
   src/pages/      one folder per page
   src/components/ header, footer, books, forms, questions, login state, course lists
-  src/assets/     pictures of the blank books
+  src/assets/     pictures of the blank books, the curtains and the card cabinet
   src/App.css     colours, fonts and shared styles
   src/api.js      sends requests to the API and explains its errors
   src/roles.js    student, instructor and admin
   src/config.js   address of the API, name of the site
-  src/format.js   how a price and a duration are written
+  src/format.js   how a price, a duration, a date and the length of a video are written
   src/tests/      tests
+art/              the 3D scenes behind the pictures of the curtains and the cabinet
 ```
 
 ## Setup
@@ -179,6 +181,8 @@ After that, use the People page of the website to make other people instructors 
 
 Log in as an instructor or admin and open **Teach** on the website. Add the course there, and then its lessons. A picture is optional: jpg, png or webp, up to 5 MB. A lesson needs a video: mp4 or webm, up to 500 MB. Videos from a phone are often `.mov` files, so convert those first.
 
+The server reads from the file how long a video is, and the list of lessons shows it, for example "12:34". You don't type it in. Lessons from before the server could do this get their length when it starts. If a file does not tell its length, the list shows only the title.
+
 `price` and `duration` are plain numbers in the database. The website shows the price in taka and the duration in weeks, for example "৳ 500" and "12 weeks". A price of 0 says "Free". To change this, edit `frontend/src/format.js`.
 
 You can also use the API. Log in to get a token, which is the long text after `"token":` in the answer. Then send it in a header named `token`:
@@ -208,8 +212,12 @@ Every course is shown as a clothbound book with gold lettering. These files are 
 
 - **Colours and fonts** are set at the top of `src/App.css`. The fonts are npm packages, loaded in `src/main.jsx`. If you change the page background (`--wall`), also change `theme-color` in `index.html`.
 - **Name of the site:** `siteName` in `src/config.js`, and the `<title>` in `index.html`.
-- **Cloth colours** come from `src/components/book/cloths.js`. A course keeps its catalogue colour on personal shelves and covers.
-- **Shelf contents** come from `src/pages/home/useShelfCourses.js`. The same list supplies the books, the four featured courses and the first lesson preview. An empty list leaves the shelf bare. Longer shelves scroll horizontally by touch, keyboard or arrow buttons.
+- **Cloth colours** come from `src/components/book/cloths.js` (navy, oxblood, plum, slate and sand). A course keeps its catalogue colour on personal shelves and covers.
+- **Shelf contents** come from `src/pages/home/useShelfCourses.js`. Visitors see closed curtains in front of the shelf. Logging in opens them to frame the books inside (or an empty shelf, ready for the first book). Longer shelves scroll horizontally by touch, keyboard or arrow buttons.
+- **Curtains** are in `src/components/book/Curtains.jsx`. They open once after each login, in each tab. There are two rendered pictures, one closed and one open, and `drawOpening.js` moves the cloth from one to the other. How long that takes is set at the top of that file. The pictures come from a 3D scene in the folder `art/curtains/`, next to `frontend/`. Its README says how to change the cloth and make new pictures.
+- **Book with turning pages:** `src/pages/home/LookInside.jsx` decides what is on the pages. `src/components/book/TurningBook.jsx` turns them, and how long that takes is set at the top of `usePageTurn.js`.
+- **Card cabinet:** `src/pages/home/Cabinet.jsx`. Every category gets a drawer by itself. The closed cabinet is a picture from a 3D scene in `art/cabinet/`, which has its own README too.
+- **Library card:** `src/pages/home/LibraryCard.jsx`. The font of the name is `--pen` in `src/App.css`.
 - **Symbol on a book:** `src/components/book/symbols.js`. It looks for English and Bangla words such as "physics" or "গণিত", first in the title and then in the category. If nothing matches, the book gets a star. To add a word, put it in the list in small letters.
 
 Each course gets a separate spine in `src/components/book/Shelf.jsx`, styled in `shelf.css`. The book covers still use the rendered cloth images.
@@ -238,7 +246,7 @@ The API says "lecture" where the website says "lesson".
 | PUT | `/api/user/:id/role` | Admin | JSON: `role` (`user`, `instructor` or `admin`) | 200 with `user`, 400, 401, 403 also for your own account, 404 |
 | GET | `/api/course/all` | Everyone | none | 200, oldest first |
 | GET | `/api/course/:id` | Everyone | none | 200, 400, 404 |
-| GET | `/api/course/:id/lectures` | Everyone | none | 200 with `lectures`: the `_id`, `title` and `description` of each, oldest first, 400, 404 |
+| GET | `/api/course/:id/lectures` | Everyone | none | 200 with `lectures`: the `_id`, `title`, `description` and `duration` of each, oldest first, 400, 404 |
 | GET | `/api/teach/courses` | Teacher | none | 200 with `courses`: the id of each course you can edit, and its number of `lessons` and `students`, 401, 403 |
 | POST | `/api/course/new` | Teacher | Form: `title`, `description`, `category`, `createdBy`, `price`, `duration`, and if you like a `file` (jpg, png or webp, up to 5 MB) | 201 with `course`, 400, 401, 403, 413 file too large |
 | PUT | `/api/course/:id` | Editor | the same Form. Without a `file`, the old picture stays. | 200 with `course`, 400, 401, 403, 404, 413 |
@@ -255,6 +263,8 @@ The API says "lecture" where the website says "lesson".
 | GET | `/uploads/images/:name` | Everyone | none | 200, 404 |
 
 "Form" means `multipart/form-data`, which is what `curl -F` sends.
+
+The `duration` of a course is in weeks, and you choose it. The `duration` of a lecture is the length of its video in seconds, and the server reads it from the file. It is `null` or missing if nobody knows it.
 
 `enroll`, `done` and `/api/my/courses` say how far you are in a course like this: `{ "course": "its id", "lessons": 8, "done": ["ids of finished lessons"], "next": "id of the lesson to open next" }`. `next` is `null` if there are no lessons.
 
@@ -277,7 +287,7 @@ Errors are JSON with a `message`. When the data you sent is wrong, there is also
 - **Login tokens** work for 15 days. Logging out clears the token across tabs in this browser and cancels active lesson uploads. A copy of the token elsewhere remains valid until it expires.
 - **Roles** are checked in the database for every request. Signing up always makes a student, and only an admin or the `make-admin` command changes a role.
 - **Uploads** require an instructor who owns the course or an admin. The server checks permission before accepting a file and again before publishing it. If the uploader lost access during the transfer, the server discards the new file.
-- **Lecture videos** are not public. A player cannot send the login token, so the server gives everyone who may watch a lesson an address with a key in it. The key works for that one lesson and for 6 hours. Whoever has the address can watch until then, and people can save a video while they watch it. The titles and descriptions of lectures and the images of courses are public.
+- **Lecture videos** are not public. A player cannot send the login token, so the server gives everyone who may watch a lesson an address with a key in it. The key works for that one lesson and for 6 hours. Whoever has the address can watch until then, and people can save a video while they watch it. The titles, descriptions and lengths of lectures and the images of courses are public.
 - **Rate limits** slow down password guessing and email spam:
 
 | What | Limit |

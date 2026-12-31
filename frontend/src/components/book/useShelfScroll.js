@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-// Each arrow moves a little less than one viewport, so the book at the edge stays visible.
-const OVERLAP = 0.2;
+// Each arrow moves half a shelf. The open curtains hang in front of both ends, so with a longer
+// step some books would go from behind one curtain to behind the other.
+const STEP = 0.5;
 // Subpixel layout can leave scrollLeft a fraction away from 0 or the end.
 const ROUNDING = 1.5;
 
@@ -23,8 +24,36 @@ function scrollToLeft(track, left, behavior) {
   }
 }
 
+// Moves a book that gets the keyboard focus to the middle. The browser would leave it behind an
+// open curtain, because it takes it for visible there. Returns a function that ends this.
+function followFocus(track) {
+  // The book that keeps the focus while the person is in another tab or window. When they return,
+  // the browser focuses it again. That moves nothing, because they may have scrolled away from it.
+  let kept = null;
+
+  function leave({ target }) {
+    kept = document.activeElement === target ? target : null;
+  }
+
+  function arrive({ target }) {
+    const returned = target === kept;
+    kept = null;
+    // A click moves nothing either, or the book would slip away from under the pointer.
+    if (returned || !target.matches(":focus-visible")) return;
+    // Safari's own scroll to the book comes after this event and would stop ours, so wait a frame.
+    requestAnimationFrame(() => target.scrollIntoView?.({ block: "nearest", inline: "center" }));
+  }
+
+  track.addEventListener("focusout", leave);
+  track.addEventListener("focusin", arrive);
+  return () => {
+    track.removeEventListener("focusout", leave);
+    track.removeEventListener("focusin", arrive);
+  };
+}
+
 // Drives the arrow buttons for a horizontally scrollable shelf of books.
-// Native scrolling still handles touch, trackpads and keyboard focus.
+// Native scrolling still handles touch and trackpads.
 export function useShelfScroll(resetKey) {
   const [track, setTrack] = useState(null);
   const trackRef = useCallback((node) => setTrack(node), []);
@@ -55,6 +84,8 @@ export function useShelfScroll(resetKey) {
     };
   }, [track, sync]);
 
+  useEffect(() => (track ? followFocus(track) : undefined), [track]);
+
   useEffect(() => {
     if (!track) return;
     scrollToLeft(track, 0, "instant");
@@ -65,7 +96,7 @@ export function useShelfScroll(resetKey) {
     (direction) => {
       if (!track) return;
       const max = Math.max(0, track.scrollWidth - track.clientWidth);
-      const step = Math.max(1, Math.round(track.clientWidth * (1 - OVERLAP)));
+      const step = Math.max(1, Math.round(track.clientWidth * STEP));
       const current = track.scrollLeft;
       const target = Math.min(max, Math.max(0, current + direction * step));
       if (target === current) return;

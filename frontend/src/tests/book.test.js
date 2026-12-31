@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { coverTitleSize, fitSpineTitle } from "../components/book/fitTitle.js";
+import { coverTitleSize, fitSpineTitle, hasTallLetters, nameSize } from "../components/book/fitTitle.js";
 import { goOnText, progressText } from "../components/book/progress.js";
 import { symbolFor } from "../components/book/symbols.js";
-import { formatDuration, formatPrice } from "../format.js";
+import { formatDate, formatDuration, formatPrice, formatVideoLength } from "../format.js";
 
 describe("fitSpineTitle", () => {
   const spine = { width: 100, height: 524 };
@@ -36,6 +36,36 @@ describe("fitSpineTitle", () => {
 describe("coverTitleSize", () => {
   it("makes long words smaller so that they fit in one line", () => {
     expect(coverTitleSize("THERMODYNAMICS")).toBeLessThan(coverTitleSize("Physics"));
+  });
+});
+
+describe("nameSize", () => {
+  it("writes a short name large, and a longer one smaller", () => {
+    expect(nameSize("")).toBe(44);
+    expect(nameSize("Sadia Rahman")).toBe(44);
+    expect(nameSize("Md. Shahriar Kabir Chowdhury")).toBeLessThan(35);
+  });
+
+  it("never gets too small to read", () => {
+    expect(nameSize("x".repeat(100))).toBe(24);
+  });
+
+  it("writes letters that the pen font lacks smaller, because they are higher", () => {
+    expect(nameSize("সাদিয়া")).toBe(30);
+    expect(nameSize("Zoë Müller")).toBe(44);
+    expect(nameSize("Ann O’Brien")).toBe(44);
+  });
+});
+
+describe("hasTallLetters", () => {
+  it("knows Bangla, also in the middle of English", () => {
+    expect(hasTallLetters("পূর্ণাঙ্গ কোর্স")).toBe(true);
+    expect(hasTallLetters("Grammar: ব্যাকরণ")).toBe(true);
+  });
+
+  it("does not take accents, signs or numbers for another script", () => {
+    expect(hasTallLetters("What’s new – Café no. 2 (৳ 500)…")).toBe(false);
+    expect(hasTallLetters("")).toBe(false);
   });
 });
 
@@ -86,5 +116,21 @@ describe("prices and lengths", () => {
 
   it.each([[1, "1 week"], [12, "12 weeks"], [2.3333, "2.3 weeks"], [undefined, ""]])("length %s", (weeks, text) => {
     expect(formatDuration(weeks)).toBe(text);
+  });
+
+  it.each([
+    [8, "0:08"], [59, "0:59"], [60, "1:00"], [754, "12:34"],
+    [3599, "59:59"], [3600, "1:00:00"], [3725, "1:02:05"], [null, ""],
+  ])("writes the length of a video of %s seconds as %j", (seconds, text) => {
+    expect(formatVideoLength(seconds)).toBe(text);
+  });
+
+  it.each([
+    ["2026-12-30T12:00:00.000Z", "30 Dec 2026"],
+    ["2026-09-05T12:00:00.000Z", "5 Sep 2026"],
+    [new Date(2027, 0, 1), "1 Jan 2027"],
+    [undefined, ""],
+  ])("writes the date %s as %j", (date, text) => {
+    expect(formatDate(date)).toBe(text);
   });
 });

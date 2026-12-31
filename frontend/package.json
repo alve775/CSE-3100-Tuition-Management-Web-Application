@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/albert-sans": "^6.0.0",
+    "@fontsource/la-belle-aurore": "^6.0.0",
     "@fontsource/libre-caslon-display": "^6.0.0",
     "@fontsource/libre-caslon-text": "^6.0.0",
     "axios": "^1.22.0",

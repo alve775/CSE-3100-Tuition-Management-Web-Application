@@ -4,6 +4,7 @@ import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { api, getErrorMessage, whenLoginEnds } from "../../api.js";
 import { server } from "../../config.js";
+import { closeCurtains } from "../book/useCurtains.js";
 import { cancelLessonSaves } from "../../pages/teach/lessonSaves.js";
 
 const UserContext = createContext();
@@ -26,6 +27,7 @@ export const UserContextProvider = ({ children }) => {
       });
 
       localStorage.setItem("token", data.token);
+      closeCurtains();
       setSignedOutElsewhere(false);
       setUser(data.user);
       toast.success(data.message);
@@ -163,6 +165,7 @@ export const UserContextProvider = ({ children }) => {
       <Toaster
         toastOptions={{
           style: { background: "var(--paper)", color: "var(--ink)", borderRadius: 2 },
+          success: { iconTheme: { primary: "#1c2a4a", secondary: "#fbfbf9" } },
         }}
       />
     </UserContext.Provider>

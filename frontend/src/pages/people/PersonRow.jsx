@@ -1,14 +1,6 @@
 import PropTypes from "prop-types";
+import { formatDate } from "../../format.js";
 import { roleName, roles } from "../../roles.js";
-
-// "2026-12-30T09:15:00.000Z" -> "30 Dec 2026"
-// The month is American, because the British one writes "Sept" with four letters.
-function formatDate(text) {
-  if (!text) return "";
-  const date = new Date(text);
-  const month = date.toLocaleDateString("en-US", { month: "short" });
-  return `${date.getDate()} ${month} ${date.getFullYear()}`;
-}
 
 // <wbr> lets a long address continue on a new line after the @
 const Email = ({ address }) => {

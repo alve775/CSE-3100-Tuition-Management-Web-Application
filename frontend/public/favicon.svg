@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- A closed book in green cloth, with a gold line along the spine and a gold T.
+  <!-- A closed book in navy cloth, with a gold line along the spine and a gold T.
        The shapes sit on even numbers, so the edges stay sharp at 16 pixels. -->
-  <rect x="2" width="28" height="32" rx="2" fill="#0f3a2f" />
+  <rect x="2" width="28" height="32" rx="2" fill="#1c2a4a" />
   <path fill="#dcc48e" d="M6 0h2v32H6zM12 8h12v6h-2l-1-2h-1v10h2v2h-8v-2h2V12h-1l-1 2h-2z" />
 </svg>

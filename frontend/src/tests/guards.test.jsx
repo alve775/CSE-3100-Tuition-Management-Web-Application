@@ -64,7 +64,7 @@ describe("After logging in", () => {
     await user.type(await screen.findByLabelText("Email"), "ann@example.com");
     await user.type(screen.getByLabelText("Password"), "password1");
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    await screen.findByRole("link", { name: "Account" });
+    await within(screen.getByRole("banner")).findByRole("link", { name: "Account" });
   }
 
   it("people come to the page they wanted, with its search part", async () => {

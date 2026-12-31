@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthPage from './AuthPage.jsx'
 import { UserData } from '../../components/context/UserContext.jsx'
 
 const Register = () => {
   const { registerUser, btnLoading } = UserData()
   const navigate = useNavigate()
-  const [name, setName] = useState("")
+  // Written on the library card at the end of the home page
+  const { state } = useLocation()
+  const [name, setName] = useState(state?.name ?? "")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 

@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { server } from "../../config.js";
 
-// Loads the lessons of a course, in the order in which they are taught.
+// Gets the lessons of a course from the server, in the order in which they are taught.
+export async function fetchLessons(courseId) {
+  const { data } = await axios.get(`${server}/api/course/${courseId}/lectures`);
+  if (!data.lectures) throw new Error("The answer has no lesson list");
+  return data.lectures;
+}
+
+// Loads the lessons of a course.
 //
 // lessons: null while we wait for the server
 // failed: true when there is nothing to show because loading went wrong
@@ -18,9 +25,8 @@ export function useLessons(courseId) {
       setList((old) => (old.courseId === courseId ? { ...old, ...change(old) } : old));
 
     try {
-      const { data } = await axios.get(`${server}/api/course/${courseId}/lectures`);
-      if (!data.lectures) throw new Error("The answer has no lesson list");
-      updateList(() => ({ lessons: data.lectures, failed: false }));
+      const lessons = await fetchLessons(courseId);
+      updateList(() => ({ lessons, failed: false }));
     } catch {
       updateList(({ lessons }) => ({ failed: !lessons }));
     }

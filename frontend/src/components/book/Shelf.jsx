@@ -2,6 +2,7 @@ import { useId } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import BookSymbol from "./BookSymbol.jsx";
+import Curtains from "./Curtains.jsx";
 import { fitSpineTitle } from "./fitTitle.js";
 import { symbolFor } from "./symbols.js";
 import { useShelfScroll } from "./useShelfScroll.js";
@@ -13,15 +14,22 @@ const bindings = [
   [78, 460], [92, 510], [82, 476], [100, 532],
 ];
 
-const Shelf = ({ courses }) => {
+// A shelf without an owner belongs to a visitor. Its curtains are closed and it has no books.
+const Shelf = ({ courses, owner, loading = false }) => {
   const id = useId();
   const { trackRef, canGoBack, canGoForward, goBack, goForward } =
     useShelfScroll(courses.map((course) => course._id).join(","));
 
   return (
-    <div className={courses.length ? "shelf" : "shelf shelf-empty"}>
+    <div className={loading || courses.length > 0 ? "shelf" : "shelf shelf-empty"}>
       <div className="shelf-board" aria-hidden="true" />
-      <div className="shelf-track" ref={trackRef} id={id} role="region" aria-label="Bookshelf">
+      <div
+        className="shelf-track"
+        ref={trackRef}
+        id={id}
+        role="region"
+        aria-label="Bookshelf"
+      >
         <div className="shelf-row">
           {courses.map((course, index) => {
             const [width, height] = bindings[index % bindings.length];
@@ -48,9 +56,11 @@ const Shelf = ({ courses }) => {
               </Link>
             );
           })}
-          {courses.length === 1 && <span className="bookend" aria-hidden="true" />}
         </div>
       </div>
+
+      <Curtains owner={owner} ready={!loading} />
+
       {(canGoBack || canGoForward) && (
         <div className="shelf-controls">
           <button type="button" disabled={!canGoBack} onClick={goBack} aria-controls={id} aria-label="Previous books">
@@ -74,6 +84,8 @@ Shelf.propTypes = {
       cloth: PropTypes.shape({ color: PropTypes.string.isRequired }).isRequired,
     })
   ).isRequired,
+  owner: PropTypes.string,
+  loading: PropTypes.bool,
 };
 
 export default Shelf;

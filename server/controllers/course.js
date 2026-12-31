@@ -16,10 +16,10 @@ export const getSingleCourse = (req, res) => {
   });
 };
 
-// Public, so it sends only what everyone may see. The video is not part of that.
+// Public, so it sends only what everyone may see. The video is not part of that, only its length.
 export const getCourseLectures = TryCatch(async (req, res) => {
   const lectures = await Lecture.find({ course: req.course._id })
-    .select("title description")
+    .select("title description duration")
     .sort(lectureOrder);
 
   res.json({

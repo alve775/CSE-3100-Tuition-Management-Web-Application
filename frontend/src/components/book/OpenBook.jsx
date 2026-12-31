@@ -7,9 +7,10 @@ import "./book.css";
 // color: the cloth it is bound in, a CSS colour
 // cover: what is printed on the front. If you give it, the book starts closed
 //        and opens once when the page loads.
-// still: for a book with a video in it. It looks the same, but its shadow is made in a way
-//        that costs the browser nothing while the video plays. It cannot have a cover.
-const OpenBook = ({ left, right, color = "var(--green)", cover, still = false }) => {
+// still: for a book beside something that moves, like a video or the curtains. It looks the
+//        same, but its shadow is made in a way that costs the browser nothing meanwhile.
+//        It cannot have a cover.
+const OpenBook = ({ left, right, color = "var(--navy)", cover, still = false }) => {
   const [opening, setOpening] = useState(Boolean(cover));
 
   // When the book is open, take the "opening" class away. Otherwise the movement would

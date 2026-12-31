@@ -10,7 +10,7 @@
   overflow-wrap: anywhere; /* a very long title must not stick out */
 
   &::backdrop {
-    background: rgb(20 33 28 / 45%);
+    background: rgb(22 29 41 / 45%);
   }
 
   h2 {

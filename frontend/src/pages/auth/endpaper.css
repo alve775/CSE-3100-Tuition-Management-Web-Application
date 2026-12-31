@@ -1,6 +1,6 @@
 /* Without this, a thin line of the white page shows around the endpaper. */
 .paper:has(> .endpaper) {
-  background: var(--green);
+  background: var(--navy);
 }
 
 /* Fills the page it is on, up to the edges. */
@@ -8,7 +8,7 @@
   position: absolute;
   inset: 0;
   padding: 22px;
-  background: var(--green);
+  background: var(--navy);
   color: var(--foil);
 
   /* Two thin gold lines, like those on the spines */

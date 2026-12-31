@@ -57,6 +57,22 @@ describe("Course", () => {
     expect(await screen.findByRole("heading", { name: "Courses" })).toBeInTheDocument();
   });
 
+  it("shows how long each video is, and nothing if that is not known", async () => {
+    const [numbers, letters] = answers["/api/course/c1/lectures"].lectures;
+    answerGet({
+      ...answers,
+      "/api/course/c1/lectures": {
+        lectures: [{ ...numbers, duration: 754 }, { ...letters, duration: null }],
+      },
+    });
+    openApp("/courses/c1");
+    await screen.findByText("Numbers");
+
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(within(first).getByText("12:34")).toBeInTheDocument();
+    expect(second).toHaveTextContent(/^Letters$/);
+  });
+
   it("says so when a course has no lessons", async () => {
     answerGet(answers);
     openApp("/courses/c2");

@@ -1,0 +1,156 @@
+/* The still book and the paper are in book.css. All pages are equally high, so nothing below
+   the book moves when a page is turned. */
+.turning-book {
+  touch-action: pan-y pinch-zoom; /* a finger that goes sideways turns the page */
+  transition: box-shadow 0.6s;
+
+  .leaf .paper {
+    min-height: 600px;
+  }
+}
+
+/* ---------- A page that turns. drawPage.js moves its strips. ---------- */
+
+.turning-sheet {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 50%;
+  pointer-events: none;
+}
+
+.page-strip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--strip-width);
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+
+  .paper {
+    position: absolute;
+    top: 0;
+    width: var(--page);
+    height: 100%;
+  }
+
+  .page-front {
+    left: calc(-1 * var(--strip) * var(--page) / var(--strips));
+  }
+
+  .page-back {
+    left: calc((var(--strip) + 1 - var(--strips)) * var(--page) / var(--strips));
+
+    /* The fold of a left page is on its right side. */
+    &::after {
+      inset: 0 0 0 auto;
+      transform: scaleX(-1);
+    }
+  }
+
+  &.shows-back .page-front,
+  &:not(.shows-back) .page-back {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--shade);
+  }
+}
+
+/* On the pages below. drawPage.js makes them wider and narrower. */
+.page-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(20 26 38 / 26%), rgb(20 26 38 / 15%) 45%, transparent 92%);
+  transform-origin: 0 50%;
+}
+
+.page-shadow-left {
+  inset: 0 100% 0 -100%;
+  background: linear-gradient(-90deg, rgb(20 26 38 / 26%), rgb(20 26 38 / 15%) 45%, transparent 92%);
+  transform-origin: 100% 50%;
+}
+
+/* ---------- To hold on to ---------- */
+
+.page-edge {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  width: min(9%, 56px); /* not over the text */
+  cursor: pointer;
+}
+
+.page-edge-previous {
+  left: 0;
+}
+
+.page-edge-next {
+  right: 0;
+}
+
+.turning-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 40px;
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--navy);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--navy);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: rgb(28 42 74 / 8%);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+}
+
+/* As wide as the longest titles need, so that the arrows stay where they are. */
+.turning-title {
+  position: relative; /* keeps the hidden words at the end of a long title inside */
+  width: min(100%, 300px);
+  overflow: hidden;
+  font-weight: 500;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .turning-sheet {
+    left: 0;
+  }
+
+  .page-shadow-left {
+    display: none;
+  }
+
+  .turning-book .paper {
+    padding: 36px 28px;
+  }
+}

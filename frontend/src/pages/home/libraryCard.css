@@ -1,0 +1,264 @@
+.card-section {
+  padding-top: clamp(24px, 4vw, 56px);
+  padding-bottom: clamp(72px, 9vw, 120px);
+
+  .paper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: 560px;
+  }
+
+  .leaf-right .paper {
+    padding-block: 40px;
+  }
+
+  h2 {
+    max-width: 9em;
+    font-size: clamp(38px, 4.2vw, 54px);
+  }
+
+  h2 + p {
+    max-width: 36ch;
+    margin: 20px 0 30px;
+  }
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  font-family: var(--sans);
+
+  a:not(.btn) {
+    padding-block: 10px;
+  }
+}
+
+/* ---------- The card in its pocket ---------- */
+
+.card-and-pocket {
+  position: relative; /* puts it on top of the endpaper */
+  justify-self: center;
+  width: min(100%, 430px);
+  height: 452px;
+}
+
+.library-card {
+  container-type: inline-size; /* makes cqw below mean "percent of the space on the card" */
+  position: absolute;
+  inset: 0 5% auto;
+  height: 330px; /* the pocket covers the last 100 */
+  padding: 24px clamp(20px, 7%, 30px);
+  border-radius: 9px;
+  background: linear-gradient(175deg, #fffefb, #f6f2e6);
+  box-shadow: inset 0 1px #fff, 0 10px 26px rgb(5 10 24 / 45%), 0 1px 3px rgb(5 10 24 / 40%);
+  color: var(--navy);
+  transform: rotate(-1.6deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* One line high. On a very small phone the name of the site would be on a second line. */
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 12px;
+    height: 46px;
+    margin: 0;
+    overflow: hidden;
+    border-bottom: 4px double var(--navy);
+    font-size: 16px;
+    line-height: 1.2;
+
+    strong {
+      font: 400 30px/1.1 var(--display);
+    }
+  }
+
+  label,
+  dt,
+  .card-since > span:first-child {
+    color: #566076;
+    font: 400 15px/1.5 var(--text);
+  }
+
+  label,
+  dl {
+    display: block;
+    margin: 18px 0 0;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+/* It comes out of the pocket a little when somebody wants to write on it. */
+.card-and-pocket:hover .library-card,
+.library-card:focus-within {
+  transform: rotate(-1deg) translateY(-12px);
+}
+
+/* The letters are as large as the name allows, see nameSize() in fitTitle.js. */
+.card-name {
+  display: block;
+  width: 100%;
+  height: 58px;
+  overflow: hidden;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid #8d96aa;
+  border-radius: 0;
+  background: none;
+  color: #22315a;
+  font: 400 clamp(22px, var(--name-size) * 100cqw / 326, var(--name-size) * 1px) / 56px var(--pen);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &::placeholder {
+    color: #687188;
+    opacity: 1;
+  }
+
+  /* Browsers paint a filled-in field blue or yellow. This keeps it paper. */
+  &:autofill {
+    box-shadow: inset 0 0 0 60px #fcfaf4;
+    -webkit-text-fill-color: #22315a;
+  }
+
+  /* The line gets thick. A box around the name would not look like a card any more. */
+  &:focus-visible {
+    border-bottom: 3px solid var(--navy);
+    outline: 2px solid transparent; /* shows up when the device uses its own few colours */
+    outline-offset: 0;
+  }
+}
+
+.card-since {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 66px;
+
+  > :first-child {
+    white-space: nowrap;
+  }
+}
+
+/* On most phones there is no room next to the words, so the stamp goes below them. */
+@container (max-width: 215px) {
+  .card-since {
+    display: grid;
+    align-content: start;
+    justify-content: normal;
+    gap: 0;
+    padding-top: 2px;
+
+    > :last-child:not(:first-child) {
+      justify-self: end;
+    }
+  }
+}
+
+.card-ink {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.card-stamp {
+  display: block;
+  margin-right: -8px;
+  padding: 6px 11px 5px;
+  border: 2.5px solid currentColor;
+  border-radius: 4px;
+  color: #7c1f2c;
+  font: 700 clamp(15px, 5.83cqw, 19px) / 1.1 var(--sans);
+  letter-spacing: 0.07em;
+  opacity: 0.88;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  white-space: nowrap;
+}
+
+/* The stamp comes down as soon as there is a name. The own card already has it. */
+form .card-stamp {
+  animation: stamp 0.2s 0.35s cubic-bezier(0.6, 0, 1, 0.7) backwards;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.9);
+  }
+}
+
+.card-pocket {
+  position: absolute;
+  inset: auto 0 0;
+  height: 222px;
+  filter: drop-shadow(0 -2px 3px rgb(5 10 24 / 22%)) drop-shadow(0 10px 14px rgb(5 10 24 / 38%));
+
+  svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  path {
+    fill: #e6d9bd;
+  }
+
+  path + path {
+    fill: none;
+    stroke: #a8843c;
+    vector-effect: non-scaling-stroke;
+  }
+
+  p {
+    position: absolute;
+    inset: 62px 30px 24px;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    margin: 0;
+    color: #4a3a22;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  strong {
+    font: 400 27px/1.1 var(--display);
+  }
+}
+
+/* On a phone the card is above the text, so that the button comes after the name. */
+@media (max-width: 760px) {
+  .card-section {
+    .paper {
+      min-height: 0;
+    }
+
+    .leaf-right {
+      order: -1;
+    }
+
+    .leaf-right .paper {
+      padding: 56px 24px 44px;
+    }
+
+    .leaf-left .paper {
+      padding-block: 40px 44px;
+    }
+
+    .endpaper {
+      padding: 14px;
+    }
+  }
+}

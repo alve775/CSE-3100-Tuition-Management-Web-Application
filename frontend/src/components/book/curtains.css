@@ -1,0 +1,55 @@
+/* The rod, the closed curtains and the open ones are pictures of the same scene, lit like the
+   book covers. They are a little wider than the shelf, to leave room for the shadows. */
+.curtains {
+  position: absolute;
+  z-index: 2;
+  top: calc(-8.3 * var(--unit));
+  left: -2.75%;
+  width: 105.5%;
+  height: calc(627.2 * var(--unit));
+  pointer-events: none;
+
+  img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The ends of the rod keep their shape. Only the part between them gets longer or shorter. */
+.curtain-rod {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(32 * var(--unit));
+  border: 0 solid;
+  border-image: url("../../assets/books/curtain-rod.webp") 0 178 fill / 0 calc(95 * var(--unit));
+}
+
+.curtains-closed .open-curtains,
+.curtains-opening .closed-curtains,
+.curtains-open .closed-curtains {
+  opacity: 0;
+}
+
+/* The canvas shows the opening. Without WebGL one picture fades into the other. */
+.curtains-opening img {
+  transition: opacity 1.4s ease-in-out;
+}
+
+canvas[data-drawing] ~ img {
+  visibility: hidden;
+  transition: none;
+}
+
+/* Books behind closed curtains can't be reached with the keyboard either. The feet of the books
+   show below the hem, so they fade in while the curtains still hang. */
+.shelf-track {
+  transition: opacity 0.25s;
+
+  .shelf:has(.curtains-closed) & {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
