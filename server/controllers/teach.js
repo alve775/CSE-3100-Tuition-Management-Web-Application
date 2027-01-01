@@ -5,6 +5,12 @@ import { readDuration } from "../middlewares/videoDuration.js";
 import { Courses, courseOrder } from "../models/course.js";
 import { Enrollment } from "../models/enrollment.js";
 import { Lecture } from "../models/lecture.js";
+import { Certificate } from "../models/certificate.js";
+import { ClassBatch } from "../models/classBatch.js";
+import { ClassSession } from "../models/classSession.js";
+import { ClassAttendance } from "../models/classAttendance.js";
+import { ClassFeeRecord } from "../models/classFeeRecord.js";
+import { deleteCourseWork, deleteLessonWork } from "./workHelpers.js";
 
 // Counts the lessons or enrollments of many courses with one query.
 // Returns a Map from the id of a course to its number. A course with none is not in it.
@@ -116,7 +122,13 @@ export const updateCourse = TryCatch(async(req, res) => {
 
 // Deletes everything that belongs to a course.
 const deleteContents = async (courseId) => {
-    await Enrollment.deleteMany({ course: courseId });
+    const related = [
+        Enrollment, Certificate, ClassAttendance, ClassSession, ClassFeeRecord, ClassBatch,
+    ];
+    await Promise.all([
+        deleteCourseWork(courseId),
+        ...related.map(model => model.deleteMany({ course: courseId })),
+    ]);
 
     // One by one, each lesson together with its video. If the database fails half way, every
     // video that is left still has its lesson, so it goes when the course is deleted again.
@@ -213,6 +225,7 @@ export const deleteLecture = TryCatch(async(req, res) => {
     // First take its tick away from everyone who had finished it. If that fails, the lesson
     // and its video are still there, and the teacher can try again.
     await Enrollment.updateMany({ course: req.course._id }, { $pull: { done: id } });
+    await deleteLessonWork(id);
     const lecture = await Lecture.findByIdAndDelete(id);
     await deleteStoredFile(lecture?.video);
 

@@ -2,8 +2,9 @@
   padding-top: clamp(56px, 7vw, 96px);
   padding-bottom: clamp(56px, 7vw, 96px);
 
-  .turning {
-    margin-top: 36px;
+  /* Keep the guide centred on the moving sheet as well as the pages beneath it. */
+  .paper:has(> .title-page, > .steps) {
+    align-content: center;
   }
 
   h3 {
@@ -83,21 +84,21 @@
 
   .steps {
     margin: 0;
-    padding-left: 1.5em;
+    padding-left: 1.75em;
 
     li {
-      padding: 10px 0 10px 8px;
+      padding: 14px 0 14px 10px;
       line-height: 1.45;
+      border-bottom: 1px solid #dcdedc;
     }
 
     ::marker {
-      color: var(--soft);
+      color: var(--navy);
       font-variant-numeric: normal; /* the default for list numbers leaves a gap before the full stop in this font */
     }
   }
 
-  h3 + .steps,
-  .contents-title + * {
+  h3 + .steps {
     margin-top: 16px;
   }
 
@@ -105,15 +106,54 @@
     margin-top: 16px;
   }
 
-  /* Next to the left page, everybody knows what the list is. On a phone it is on its own. */
-  @media (min-width: 761px) {
-    .contents-title {
-      position: absolute;
-      clip-path: inset(50%);
+  /* Leave space for the ninth line when there are more than eight lessons. */
+  .contents-title {
+    font-size: 36px;
+  }
+
+  .contents-title + * {
+    margin-top: 12px;
+  }
+}
+
+.title-page {
+  text-align: center;
+  text-wrap: pretty;
+
+  &::before {
+    content: "";
+    display: block;
+    width: min(78%, 284px);
+    aspect-ratio: 360 / 154;
+    margin: 8px auto 30px;
+    background: url("../../assets/books/library.svg") center / contain no-repeat;
+    mix-blend-mode: multiply;
+  }
+
+  h3 ~ p {
+    margin-inline: auto;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+
+  .turn-hint {
+    margin-top: 28px;
+    color: var(--soft);
+    font: 500 16px/1.5 var(--sans);
+  }
+}
+
+@media (max-width: 430px), (761px <= width <= 1000px) {
+  .look-inside .title-page {
+    font-size: 16px;
+    line-height: 1.6;
+
+    h3 {
+      font-size: 36px;
     }
 
-    .contents-title + * {
-      margin-top: 0;
+    h3 + p {
+      display: block;
     }
   }
 }

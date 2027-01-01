@@ -16,8 +16,11 @@ const Account = () => {
   // On a phone this is the only way to Teach and People, because the header has no room.
   const contents = [
     { to: "/my-courses", name: "My courses", about: "Go on where you stopped" },
+    { to: "/passport", name: "Reading passport", about: "View your stamps and certificates" },
+    { to: "/classes", name: "Classes", about: "Schedule, attendance and family access" },
     canTeach(user) && { to: "/teach", name: "Teach", about: "Add courses and lesson videos" },
     user.role === "admin" && { to: "/people", name: "People", about: "Choose who can teach" },
+    { to: "/recovery", name: "Recovery code", about: "Prepare for a forgotten password" },
   ].filter(Boolean);
 
   return (

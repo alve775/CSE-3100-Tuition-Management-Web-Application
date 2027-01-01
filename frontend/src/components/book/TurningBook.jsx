@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { playSound } from "../../librarySounds.js";
 import PropTypes from "prop-types";
 import { useMediaQuery } from "../../useMediaQuery.js";
 import { STRIPS } from "./pageShape.js";
@@ -16,20 +17,25 @@ const strips = Array.from({ length: STRIPS }, (_, i) => i);
 // startAt: the number of the spread that is open first
 // onOpen: gets the number of the spread that is open. The one before and the one after it can
 //         be seen while a page turns, so load their content too.
-const TurningBook = ({ spreads, startAt = 0, onOpen }) => {
+const TurningBook = ({ heading, spreads, startAt = 0, onOpen }) => {
   const single = useMediaQuery("(max-width: 760px)");
   const step = single ? 1 : 2;
   const pages = spreads.flatMap(({ id, title, color, left, right }) => [
     { key: `${id}-left`, title, color, content: left },
     { key: `${id}-right`, title, color, content: right },
   ]);
-  const { open, turn, go, canGo, sheet, bookEvents, edgeEvents } = usePageTurn({
+  const { open, turn, go, jumpTo, canGo, sheet, bookEvents, edgeEvents } = usePageTurn({
     count: pages.length,
     step,
     startAt: startAt * 2,
   });
 
   const spread = Math.floor(open / 2);
+  const previousPage = useRef(open);
+  useEffect(() => {
+    if (open !== previousPage.current) playSound("page");
+    previousPage.current = open;
+  }, [open]);
   useEffect(() => {
     onOpen?.(spread);
   }, [onOpen, spread]);
@@ -40,6 +46,22 @@ const TurningBook = ({ spreads, startAt = 0, onOpen }) => {
 
   return (
     <div className="turning">
+      {heading && (
+        <div className="page-head">
+          <h2>{heading}</h2>
+          {spreads.length > 1 && (
+            <label className="course-index">
+              Course index
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" /></svg>
+              <select value={spread} onChange={(event) => jumpTo(Number(event.target.value) * 2)}>
+                {spreads.map(({ id, title }, index) => (
+                  <option key={id} value={index}>{title}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
       <div
         className="open-book still turning-book"
         style={{ "--cloth": pages[open].color }}
@@ -96,6 +118,7 @@ const TurningBook = ({ spreads, startAt = 0, onOpen }) => {
 };
 
 TurningBook.propTypes = {
+  heading: PropTypes.string,
   spreads: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,

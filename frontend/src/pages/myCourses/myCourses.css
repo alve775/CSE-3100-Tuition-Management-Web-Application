@@ -15,3 +15,34 @@
     }
   }
 }
+
+.my-course-item {
+  position: relative;
+  container-type: inline-size;
+}
+
+.my-course-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+
+.my-course-passport-link {
+  color: #7c1f2c;
+}
+
+/* Anchored over the lower-right corner of the cloth cover (aspect ratio 640x816).
+   Lifts alongside the book cover when hovered. */
+.my-course-stamp {
+  position: absolute;
+  top: 84cqw;
+  right: 12cqw;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.my-course-item:has(> .volume > a:hover) .my-course-stamp {
+  transform: translateY(-10px) rotate(-7deg);
+}

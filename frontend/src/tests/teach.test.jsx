@@ -200,7 +200,9 @@ describe("Deleting a lesson", () => {
     await user.click(await deleteButton("Limits"));
 
     const question = screen.getByRole("dialog", { name: "Delete this lesson?" });
-    expect(question).toHaveAccessibleDescription("Limits and its video are deleted for good.");
+    expect(question).toHaveAccessibleDescription(
+      "Limits and its video are deleted for good. This also removes all questions and replies for this lesson."
+    );
     await user.click(dialog().getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -314,7 +316,9 @@ describe("Deleting a course", () => {
     await user.click(await deleteButton());
 
     const question = await screen.findByRole("dialog", { name: "Delete this course?" });
-    expect(question).toHaveAccessibleDescription(text);
+    expect(question).toHaveAccessibleDescription(
+      text + " This also removes coursework, grades, discussions, certificates, classes, attendance and fee records."
+    );
     await user.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(axios.delete).not.toHaveBeenCalled();
   });

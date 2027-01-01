@@ -20,6 +20,7 @@
     max-width: 36ch;
     margin: 22px 0 28px;
     color: var(--soft);
+    text-wrap: pretty;
   }
 }
 
@@ -55,6 +56,15 @@
 .home-courses {
   padding-top: clamp(24px, 4vw, 56px);
   padding-bottom: clamp(72px, 9vw, 120px);
+
+  .volume-description {
+    min-height: 3em;
+  }
+
+  .volume-facts {
+    padding-top: 10px;
+    border-top: 1px solid #bbc2c3;
+  }
 
   > [role="alert"] {
     max-width: 56ch;

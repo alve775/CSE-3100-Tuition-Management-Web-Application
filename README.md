@@ -1,11 +1,31 @@
-# CSE 3100 E-Learning Site
+# CSE 3100 Tuition and Learning Library
 
 A course project for CSE 3100. It is a small e-learning website: instructors upload courses, and students take them and watch the lessons. It has two parts:
 
 - `server/`: an API made with Express and MongoDB
 - `frontend/`: a website made with React and Vite
 
-The repository name says "Tuition Management", but the tuition features are not built. See [What is not built yet](#what-is-not-built-yet).
+## Try the local demo
+
+Use Node.js 22.13 or later and run these commands from the repository root. Skip both installs if the dependencies are already present.
+
+```sh
+(cd frontend && npm ci)
+(cd server && npm ci)
+cd server
+npm run demo
+```
+
+Open [the demo login](http://localhost:5174/login) and choose **Student**, **Teacher**, **Guardian** or **Admin**. Switch accounts through **Account → Log out**. No external account, API key, email setup or payment is required. The first install may download a MongoDB binary for local use. If the port is busy, run `DEMO_PORT=5180 npm run demo` and open the printed address.
+
+- **Student** — Search the shelf for Programming. Continue Web Development to try video notes and the discussion for Structure with HTML. Open Coursework to take the quiz and submit the reading list. Data Structures is already complete, so you can issue a certificate in **Account → Reading passport**.
+- **Teacher** — Open Web Development through Teach to review submissions, manage quizzes and see enrollment and lesson statistics. Go to **Classes** for the Morning group in Room 204. Choose a date on the monthly calendar or use the chronological list to take attendance.
+- **Guardian** — Check the linked student's schedule, attendance, scores and sample fee ledger. The student can revoke access in **Classes → My Classes → Guardian Access**.
+- **Admin** — Browse the entire library and manage roles under People.
+
+The demo binds to the local machine, generates its own secrets and uses a temporary database and uploads folder. Registration shows its test code on screen. The sample accounts share the password `library-demo` for trying the recovery flow. Use fictional information only. Stop with Ctrl+C to discard server data, including issued certificates. Study notes, bookmarks, resume times and preferences stay in this browser until cleared. A fresh demo creates new user IDs.
+
+For a persistent installation see [Setup](#setup). The normal server keeps its existing email verification flow.
 
 ## What works today
 
@@ -16,6 +36,13 @@ The repository name says "Tuition Management", but the tuition features are not 
 - A course list, and a page for each course with a list of its lessons and the length of each video. Both are open to everyone.
 - An About page
 - Take a course, watch its lessons, tick them off and see how far you are
+- Search your shelf by title or subject. Press Enter to open a match or Escape to clear the search. Optional locally generated sounds are off by default.
+- Toggle the reading lamp, save timestamped notes and bookmarks, and resume a video in this browser. These items are stored per account and lesson in browser storage. They can be read by someone with access to the browser profile.
+- Take automatically scored quizzes, submit text assignments for review and discuss a lesson with classmates and teachers.
+- Collect completion stamps, issue a certificate after finishing every lesson and print it or save it as a PDF. Anyone with its ID can verify the recipient name, course and instructor. Course deletion removes the certificate.
+- Manage batches, classroom schedules, attendance and monthly sample fee records. Class reports show lesson progress, attendance, average best quiz scores and graded assignment averages. Instructors see enrollment and completion analytics for courses they manage.
+- Grant read-only guardian access to another existing account by email and revoke it at any time. Guardians see the linked student's class reports, schedule and sample ledger. Written submissions, teacher feedback and personal notes remain outside the family view.
+- Create a single-use recovery code in Account while signed in. Save it privately before losing your password. Creating another code replaces it. Use **Forgot your password?** to redeem it and invalidate earlier sign-ins.
 - Add, edit and delete courses and their lessons
 - See all accounts and change their roles
 
@@ -30,15 +57,10 @@ Every account has one of three roles:
 
 New accounts are students. An admin makes instructors on the People page.
 
-## What is not built yet
+## Scope
 
-- **Payments.** A course has a price, but joining is one click and nobody pays.
-- **Quizzes and certificates.**
-- **Changing the order of lessons.** They stay in the order in which they were added.
-- **Giving a course to another instructor.**
-- **Deleting accounts.**
-- **Password reset.**
-- **Tuition features:** batches, attendance and monthly fees.
+- **Enrollment is free.** Prices are illustrative. Monthly fee records are manual demo entries only. There is no checkout, payment gateway or transfer of funds.
+- Lessons stay in the order in which they were added. Course ownership transfers and account deletion are still unavailable.
 
 ## Tech stack
 
@@ -56,6 +78,7 @@ server/
   app.js          builds the Express app
   config/         checks that .env is complete
   database/       MongoDB connection, and the lengths of older videos
+  demo/           temporary local demo, sample users, classes and generated video clips
   routes/         API addresses
   validators/     rules for the data in each request
   controllers/    what each route does
@@ -80,7 +103,7 @@ art/              the 3D scenes behind the pictures of the curtains and the cabi
 
 ## Setup
 
-The commands are for a macOS or Linux terminal.
+These instructions apply to the persistent server. For the free sample environment, use [the local demo](#try-the-local-demo).
 
 ### 1. What you need
 
@@ -241,6 +264,15 @@ The API says "lecture" where the website says "lesson".
 | POST | `/api/user/register` | Everyone | JSON: `name`, `email`, `password` (8 characters or more) | 200 code sent, 400, 409 email has an account, 422 mail server refused the address, 429, 500 email not sent |
 | POST | `/api/user/verify` | Everyone | JSON: `otp` (as text), `activationToken` (from register) | 200 account made, 400 wrong or old code, 409 email has an account, 429 |
 | POST | `/api/user/login` | Everyone | JSON: `email`, `password` | 200 with `token` and `user`, 400, 401 wrong email or password, 429 |
+| POST | `/api/user/recovery-code` | User | JSON `password` | 200 with single-use code, 400, 403, 409, 429 |
+| POST | `/api/user/reset-password` | Everyone | JSON `email`, `code`, `password` | 200, 400, 429 |
+| GET | `/api/passport` | User | none | 200, 401 |
+| POST | `/api/passport/courses/:id/certificate` | Taker | none | 201 issued, 200 existing, 409 unfinished |
+| GET | `/api/certificates/:code` | Everyone | none | 200, 400, 404 |
+| GET | `/api/teach/courses/:id/analytics` | Editor | none | 200, 400, 401, 403, 404 |
+| GET | `/api/course/:id/work` | Watcher | none | 200, 400, 401, 403, 404 |
+| GET | `/api/lecture/:id/discussions` | Watcher | none | 200, 400, 401, 403, 404 |
+| GET | `/api/classes/overview` | User | none | 200, 401 |
 | GET | `/api/user/me` | User | none | 200, 401 |
 | GET | `/api/user/all-user` | Admin | none | 200, 401, 403 |
 | PUT | `/api/user/:id/role` | Admin | JSON: `role` (`user`, `instructor` or `admin`) | 200 with `user`, 400, 401, 403 also for your own account, 404 |
@@ -264,6 +296,8 @@ The API says "lecture" where the website says "lesson".
 
 "Form" means `multipart/form-data`, which is what `curl -F` sends.
 
+See [work routes](server/routes/work.js) for authoring, quiz attempts, submissions, reviews and discussion replies. See [class routes](server/routes/classes.js) for batches, sessions, attendance, the demo ledger and guardian grants. The schedule, fees and reports endpoints accept `scope=student`, `scope=manage` or `scope=guardian`. Guardian requests require a linked `studentId`. The timetable uses Bangladesh local dates and 24-hour times.
+
 The `duration` of a course is in weeks, and you choose it. The `duration` of a lecture is the length of its video in seconds, and the server reads it from the file. It is `null` or missing if nobody knows it.
 
 `enroll`, `done` and `/api/my/courses` say how far you are in a course like this: `{ "course": "its id", "lessons": 8, "done": ["ids of finished lessons"], "next": "id of the lesson to open next" }`. `next` is `null` if there are no lessons.
@@ -284,6 +318,7 @@ Errors are JSON with a `message`. When the data you sent is wrong, there is also
 - **Never commit `.env`.** It holds your database address, secrets and email password. Git ignores it. Only `.env.example`, with empty values, belongs in git.
 - **Sign-up codes** have 6 digits, work once, and expire after 5 minutes. After 5 wrong tries you must register again. The database stores only a hash of the code.
 - **Passwords** are stored as bcrypt hashes, never as plain text.
+- **Recovery** stores a hash of the one-time code. Resetting a password revokes previous login tokens. Existing temporary video links expire independently.
 - **Login tokens** work for 15 days. Logging out clears the token across tabs in this browser and cancels active lesson uploads. A copy of the token elsewhere remains valid until it expires.
 - **Roles** are checked in the database for every request. Signing up always makes a student, and only an admin or the `make-admin` command changes a role.
 - **Uploads** require an instructor who owns the course or an admin. The server checks permission before accepting a file and again before publishing it. If the uploader lost access during the transfer, the server discards the new file.
@@ -307,6 +342,7 @@ Run these inside `server/`:
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the server and restarts it when you change a file |
+| `npm run demo` | Launches the sample database, local API and demo website together |
 | `npm start` | Starts the server without restarting on changes |
 | `npm run make-admin -- you@example.com` | Makes that account an admin |
 | `npm test` | Runs the tests. They use their own temporary database, need no `.env`, and send no email. |

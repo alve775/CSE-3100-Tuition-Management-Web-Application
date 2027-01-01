@@ -20,6 +20,8 @@ const schema = new mongoose.Schema({
         // Queries skip the hash unless they ask for it with .select("+password")
         select : false
     },
+    recoveryHash: { type: String, select: false },
+    sessionVersion: { type: Number, default: 0 },
     role : {
         type : String,
         enum : roles,
@@ -33,6 +35,8 @@ const schema = new mongoose.Schema({
         versionKey : false, // leaves out __v
         transform : (doc, json) => {
             delete json.password;
+            delete json.recoveryHash;
+            delete json.sessionVersion;
             // Accounts made before December 2026 still have this field, which nothing uses
             delete json.subscription;
             return json;

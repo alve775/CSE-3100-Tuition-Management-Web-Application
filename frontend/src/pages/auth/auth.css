@@ -1,3 +1,25 @@
+.demo-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 22px;
+  border-block: 1px solid var(--line);
+  padding: 14px 0 6px;
+  font: 500 16px/1.5 var(--sans);
+
+  p { width: 100%; color: var(--soft); }
+  button {
+    padding: 10px 0;
+    border: none;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+}
+
 .auth-page {
   max-width: 1180px;
   padding-top: clamp(12px, 2vw, 28px);
@@ -19,6 +41,14 @@
   min-width: 0;
   max-width: 400px;
   margin: 0 auto;
+
+  .recovery-code {
+    padding-block: 18px;
+    border-block: 1px solid var(--line);
+    overflow-wrap: anywhere;
+    color: var(--navy);
+    user-select: all;
+  }
 
   form {
     margin: 30px 0 28px;

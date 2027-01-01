@@ -1,3 +1,46 @@
+.turning .page-head {
+  gap: 6px 16px;
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+/* The native picker covers the label so even a long title takes no space in the heading. */
+.course-index {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--navy);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+
+  svg {
+    width: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--navy);
+    outline-offset: 4px;
+  }
+}
+
 /* The still book and the paper are in book.css. All pages are equally high, so nothing below
    the book moves when a page is turned. */
 .turning-book {
@@ -6,6 +49,36 @@
 
   .leaf .paper {
     min-height: 600px;
+  }
+
+  /* The edges of the stacked sheets peek out above the cloth binding. */
+  &.still {
+    --board: 9px;
+    box-shadow:
+      0 1px 0 0 #bdbab0,
+      0 3px 0 0 #f7f5ed,
+      0 4px 0 0 #c1bfb5,
+      0 6px 0 0 #f7f5ed,
+      0 7px 2px 0 #161d2955,
+      0 3px 0 var(--board) var(--cloth),
+      0 14px 10px 1px rgb(20 26 38 / 12%),
+      0 34px 48px 4px rgb(20 26 38 / 20%);
+  }
+
+  /* The tail of a cloth bookmark, tucked between the sheets. */
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 9%;
+    width: clamp(18px, 2vw, 26px);
+    height: 44px;
+    background:
+      linear-gradient(to bottom, #22040c88, transparent 38%),
+      repeating-linear-gradient(0deg, #fff1 0 1px, transparent 1px 3px),
+      #792834;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    pointer-events: none;
   }
 }
 
@@ -97,7 +170,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: 40px;
+  margin-top: 50px;
 
   button {
     display: grid;
@@ -111,9 +184,11 @@
     background: transparent;
     color: var(--navy);
     cursor: pointer;
+    transition: color 0.2s, background 0.2s;
 
     &:hover:not(:disabled) {
-      background: rgb(28 42 74 / 8%);
+      background: var(--navy);
+      color: var(--paper);
     }
 
     &:disabled {
@@ -142,6 +217,10 @@
 }
 
 @media (max-width: 760px) {
+  .turning-book::after {
+    height: 34px;
+  }
+
   .turning-sheet {
     left: 0;
   }

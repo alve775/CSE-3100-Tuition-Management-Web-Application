@@ -6,7 +6,7 @@ import {v4 as uuid} from 'uuid'
 
 // Paths start from this file, so they work from whatever folder the server is started in.
 const middlewaresDir = path.dirname(fileURLToPath(import.meta.url));
-const serverDir = path.join(middlewaresDir, "..");
+const serverDir = process.env.TUITION_DEMO_ROOT || path.join(middlewaresDir, "..");
 const uploadsDir = path.join(serverDir, "uploads");
 
 // Course images are public: app.js serves this folder at /uploads/images.

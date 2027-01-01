@@ -10,6 +10,10 @@
   min-width: 0;
   padding-bottom: var(--board-bottom);
   isolation: isolate;
+
+  &:has(.shelf-search) {
+    padding-bottom: 0;
+  }
 }
 
 /* Without books there are no scroll arrows, so the board needs no room for them below it. */
@@ -50,7 +54,7 @@
 /* A lightly oiled wooden ledge, with a top plane and a narrow front edge. */
 .shelf-board {
   position: absolute;
-  bottom: var(--board-bottom);
+  top: calc(var(--row-height) - 42 * var(--unit));
   width: 100%;
   height: calc(42 * var(--unit));
   background: linear-gradient(#b7a08a, #e2ccb1 78%, #e7d4bc);
@@ -93,7 +97,17 @@
     calc(18 * var(--unit)) calc(-4 * var(--unit)) calc(16 * var(--unit)) calc(-10 * var(--unit)) #161b2440,
     calc(44 * var(--unit)) calc(-6 * var(--unit)) calc(30 * var(--unit)) calc(-22 * var(--unit)) #161b2438;
   box-shadow: inset 0 2px 2px #fff2, inset 0 -3px 3px #0005, var(--shadow);
-  transition: color 0.2s;
+  transition: color 0.2s, translate 0.35s, scale 0.35s;
+
+  &.found {
+    z-index: 2;
+    translate: 0 calc(-24 * var(--unit));
+    scale: 1.055;
+    color: #fff3d0;
+    outline: 2px solid var(--foil);
+    outline-offset: -5px;
+    box-shadow: inset 0 0 32px #fff2, 6px 10px 14px #17130e88;
+  }
 
   /* Lean against the next book when there are two or more. A single book stands straight.
      Leaning any further, six books would need more room than there is between the curtains. */
@@ -169,7 +183,7 @@
 
 .shelf-controls {
   position: absolute;
-  bottom: 0;
+  top: calc(var(--row-height) + 36px);
   right: 0;
   display: flex;
   gap: 8px;
@@ -196,6 +210,45 @@
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5px;
+  }
+}
+
+.shelf-search {
+  margin-top: 36px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  /* Reserve the right end for the scroll arrows. */
+  padding-right: 100px;
+  font: 500 16px/1.45 var(--sans);
+
+  input, button {
+    height: 44px;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--navy);
+    padding: 0;
+  }
+
+  input {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 280px;
+    border-bottom: 1px solid var(--soft);
+  }
+
+  button {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  span {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+    margin-top: 6px;
   }
 }
 

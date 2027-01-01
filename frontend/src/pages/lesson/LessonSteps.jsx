@@ -10,10 +10,11 @@ import Tick from "../../components/book/Tick.jsx";
 const LessonSteps = ({ courseId, lessonId, lessons, done, onTick }) => {
   const addressOf = ({ _id }) => `/courses/${courseId}/lessons/${_id}`;
   const index = lessons?.findIndex(({ _id }) => _id === lessonId) ?? -1;
-  const isDone = done?.includes(lessonId);
+  const isDone = Boolean(done?.includes(lessonId));
 
   let sentence;
   let link;
+  let courseFinished = false;
   if (index === -1) {
     // We do not know what comes next, because the contents are missing.
   } else if (index < lessons.length - 1) {
@@ -23,8 +24,14 @@ const LessonSteps = ({ courseId, lessonId, lessons, done, onTick }) => {
     const [firstOpen] = open;
 
     if (!firstOpen) {
+      courseFinished = true;
       sentence = "You finished this course";
-      link = <Link to="/my-courses">My courses</Link>;
+      link = (
+        <span className="lesson-complete-links">
+          <Link to="/passport" className="btn">Learning passport</Link>
+          <Link to="/my-courses">My courses</Link>
+        </span>
+      );
     } else if (firstOpen._id === lessonId) {
       // Only this one is left, and the box to tick it off is right here.
       sentence = "This is the last lesson.";
@@ -55,6 +62,9 @@ const LessonSteps = ({ courseId, lessonId, lessons, done, onTick }) => {
           {/* Also there when it is empty: a screen reader only reads out changes inside of it. */}
           <p role="status">{sentence}</p>
         </>
+      )}
+      {done && isDone && !courseFinished && (
+        <Link to="/passport" className="lesson-passport-link">Learning passport</Link>
       )}
       {link}
     </div>

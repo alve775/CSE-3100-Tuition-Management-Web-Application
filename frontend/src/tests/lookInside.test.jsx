@@ -40,7 +40,7 @@ describe("The book on the home page", () => {
       "Mark it as done",
       "Return to your shelf",
     ]);
-    expect(await inside().findByText("Turn the pages to look into the courses.")).toBeInTheDocument();
+    expect(await inside().findByText("Turn the page or choose a course from the index.")).toBeInTheDocument();
 
     await user.click(next());
     expect(inside().getByRole("heading", { name: "Algebra" })).toBeInTheDocument();
@@ -57,6 +57,33 @@ describe("The book on the home page", () => {
     await user.click(next());
     expect(inside().getByRole("heading", { name: "Chemistry" })).toBeInTheDocument();
     expect(await inside().findByText("The lessons of this course are not listed yet.")).toBeInTheDocument();
+    expect(next()).toBeDisabled();
+  });
+
+  it("jumps from the guide to a chosen course and keeps the index in sync with the arrows", async () => {
+    answerGet({ "/api/course/all": { courses: [algebra, physics, chemistry] }, ...lessons });
+    const user = openApp("/");
+    const index = await screen.findByRole("combobox", { name: "Course index" });
+    expect(index).toHaveDisplayValue("How it works");
+    await user.selectOptions(index, "Chemistry");
+    expect(inside().getByRole("heading", { name: "Chemistry" })).toBeInTheDocument();
+    expect(await inside().findByText("The lessons of this course are not listed yet.")).toBeInTheDocument();
+    expect(next()).toBeDisabled();
+    await user.click(previous());
+    expect(index).toHaveDisplayValue("Physics");
+    expect(await inside().findByText("Motion")).toBeInTheDocument();
+  });
+
+  it("opens the chosen course at its title page even from a phone's second page", async () => {
+    deviceIs({ narrow: true, lessMotion: true });
+    answerGet({ "/api/course/all": { courses: [algebra, physics] }, ...lessons });
+    const user = openApp("/");
+    const index = await screen.findByRole("combobox", { name: "Course index" });
+    await user.click(next());
+    await user.selectOptions(index, "Physics");
+    expect(inside().getByRole("heading", { name: "Physics" })).toBeInTheDocument();
+    await user.click(next());
+    expect(await inside().findByText("Light")).toBeInTheDocument();
     expect(next()).toBeDisabled();
   });
 
@@ -81,7 +108,8 @@ describe("The book on the home page", () => {
     expect(await screen.findByRole("heading", { name: "Look inside" })).toBeInTheDocument();
     await screen.findByText(/There are no courses in the library yet/);
     expect(inside().queryByRole("button")).not.toBeInTheDocument();
-    expect(inside().queryByText(/Turn the pages/)).not.toBeInTheDocument();
+    expect(inside().queryByRole("combobox")).not.toBeInTheDocument();
+    expect(inside().queryByText(/Turn the page/)).not.toBeInTheDocument();
     expect(asked()).toEqual([]);
   });
 

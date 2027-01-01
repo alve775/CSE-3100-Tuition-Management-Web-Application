@@ -56,7 +56,7 @@ const register = TryCatch(async(req, res) => {
     await pendingUser.save();
 
     try {
-        await sendMail(
+        if (!req.app.locals.localDemo) await sendMail(
             pendingUser.email,
             "Confirm your email",
             {
@@ -94,7 +94,9 @@ const register = TryCatch(async(req, res) => {
     );
 
     res.status(200).json({
-        message: "OTP sent to your email",
+        ...(req.app.locals.localDemo
+            ? { message: "Use the local demo code", demoCode: otp }
+            : { message: "OTP sent to your email" }),
         activationToken
     });
 });
@@ -216,7 +218,7 @@ export const loginUser = TryCatch(async(req, res) => {
         });
     }
 
-    const token = jwt.sign({_id: user._id}, process.env.JWT_SECRET,{
+    const token = jwt.sign({_id: user._id, version: user.sessionVersion}, process.env.JWT_SECRET,{
         expiresIn: "15d"
     });
     res.json({

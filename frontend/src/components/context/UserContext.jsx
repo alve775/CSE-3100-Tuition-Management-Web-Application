@@ -50,7 +50,8 @@ export const UserContextProvider = ({ children }) => {
       // The verify page sends this token back together with the emailed code
       localStorage.setItem("activationToken", data.activationToken);
       toast.success(data.message);
-      navigate("/verify");
+      const options = import.meta.env.MODE === "demo" ? { state: { demoCode: data.demoCode } } : undefined;
+      navigate("/verify", options);
     } catch (error) {
       toast.error(getErrorMessage(error));
     } finally {

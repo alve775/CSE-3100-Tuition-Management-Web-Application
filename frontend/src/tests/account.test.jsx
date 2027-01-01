@@ -14,9 +14,9 @@ describe("Account page", () => {
   });
 
   it.each([
-    ["Student", ann, ["/my-courses"]],
-    ["Instructor", ivy, ["/my-courses", "/teach"]],
-    ["Admin", adam, ["/my-courses", "/teach", "/people"]],
+    ["Student", ann, []],
+    ["Instructor", ivy, ["/teach"]],
+    ["Admin", adam, ["/teach", "/people"]],
   ])("shows the role %s and the pages for it", async (role, person, expected) => {
     answerGet({ ...asUser(person), "/api/course/all": { courses: [] } });
     openApp("/account");
@@ -25,7 +25,9 @@ describe("Account page", () => {
     expect(await page.findByText(person.name)).toBeInTheDocument();
     expect(page.getByText(role)).toBeInTheDocument();
     const contents = within(page.getByRole("list")).getAllByRole("link");
-    expect(contents.map((link) => link.getAttribute("href"))).toEqual(expected);
+    expect(contents.map((link) => link.getAttribute("href"))).toEqual([
+      "/my-courses", "/passport", "/classes", ...expected, "/recovery",
+    ]);
 
     expect(page.getByRole("link", { name: "Browse courses" })).toHaveAttribute("href", "/courses");
     expect(page.getByRole("button", { name: "Log out" })).toBeInTheDocument();

@@ -144,7 +144,7 @@ const Home = () => {
             )}
           </div>
         </div>
-        <Shelf courses={books} owner={user?._id} loading={shelfLoading} />
+        <Shelf key={user?._id ?? "guest"} courses={books} owner={user?._id} loading={shelfLoading} />
       </section>
 
       {!shelfLoading && !shelfError && (

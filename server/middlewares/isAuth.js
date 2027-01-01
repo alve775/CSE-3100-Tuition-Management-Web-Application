@@ -12,10 +12,10 @@ export const isAuth = TryCatch(async(req, res, next) => {
         });
     }
 
-    let userId;
+    let userId, version;
     try {
         // Throws if the token has expired, was changed or is not a token at all
-        ({ _id: userId } = jwt.verify(token, process.env.JWT_SECRET));
+        ({ _id: userId, version = 0 } = jwt.verify(token, process.env.JWT_SECRET));
 
         // The key of a video (videoKey.js) is signed with the same secret, but it does not
         // say who somebody is. So it is no login token.
@@ -35,6 +35,9 @@ export const isAuth = TryCatch(async(req, res, next) => {
         });
     }
 
+    if (version !== user.sessionVersion) {
+        return res.status(401).json({ message: "Your password changed. Please log in again." });
+    }
     req.user = user;
     next();
 });

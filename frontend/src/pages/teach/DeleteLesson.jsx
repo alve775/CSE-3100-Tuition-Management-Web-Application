@@ -38,6 +38,7 @@ const DeleteLesson = ({ lesson, onCancel, onDeleted, onEnd }) => {
       onCancel={onCancel}
     >
       <p>{lesson?.title} and its video are deleted for good.</p>
+      <p>This also removes all questions and replies for this lesson.</p>
     </ConfirmDialog>
   );
 };

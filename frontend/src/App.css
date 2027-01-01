@@ -162,6 +162,16 @@ img {
   gap: 16px 32px;
 }
 
+.study-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font: 500 16px/1.6 var(--sans);
+  color: var(--navy);
+}
+
 /* The link above a page that leads back to the list. */
 .back-link {
   display: inline-block;

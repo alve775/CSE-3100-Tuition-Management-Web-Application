@@ -8,6 +8,7 @@ import { hasTallLetters } from "../../components/book/fitTitle.js";
 import { formatDuration, formatPrice } from "../../format.js";
 import { useMediaQuery } from "../../useMediaQuery.js";
 import "./cabinet.css";
+import { playSound } from "../../librarySounds.js";
 
 // The closed cabinet, by the number of drawers in a row. The pictures have two rows.
 const pictures = { 2: cabinet2, 3: cabinet3, 6: cabinet6 };
@@ -20,7 +21,7 @@ const classes = (...names) => names.filter(Boolean).join(" ");
 const IndexCard = ({ course }) => {
   const { _id, title, createdBy, duration, price } = course;
   return (
-    <li className="index-card">
+    <div className="index-card">
       <h3 className={classes(title.length > 22 && "long-title", hasTallLetters(title) && "tall-letters")}>
         {/* The link covers the whole card, see cabinet.css */}
         <Link to={`/courses/${_id}`}>{title}</Link>
@@ -30,7 +31,7 @@ const IndexCard = ({ course }) => {
         <span>{formatDuration(duration)}</span> <span>{formatPrice(price)}</span>
       </p>
       <p className="index-card-open" aria-hidden="true">Open this course</p>
-    </li>
+    </div>
   );
 };
 
@@ -63,6 +64,14 @@ const Cabinet = ({ courses }) => {
   const [closing, setClosing] = useState(null);
   const cards = useRef(null);
 
+  // A rapid second click can cancel the drawer transition before it starts.
+  // In that case there is no transitionend to remove the outgoing cards.
+  useEffect(() => {
+    if (closing == null) return undefined;
+    const timer = setTimeout(() => setClosing(null), lessMotion ? 0 : 900);
+    return () => clearTimeout(timer);
+  }, [closing, lessMotion]);
+
   // With many subjects, the lowest drawers are far below the cards.
   useEffect(() => {
     if (chosen) cards.current?.scrollIntoView({ block: "nearest", behavior: lessMotion ? "auto" : "smooth" });
@@ -71,6 +80,7 @@ const Cabinet = ({ courses }) => {
   }, [chosen]);
 
   const pull = (subject) => {
+    playSound("drawer");
     setClosing(lessMotion ? null : open); // stays filled until it is closed
     setChosen(subject === open ? null : subject);
   };
@@ -78,14 +88,16 @@ const Cabinet = ({ courses }) => {
   const drawerOf = (subject, i) => {
     const column = i % columns;
     const isOpen = subject === open;
-    const inSubject = isOpen ? courses.filter(({ category }) => category === subject) : [];
+    const isClosing = !lessMotion && subject === closing;
+    const filled = isOpen || isClosing;
+    const inSubject = filled ? courses.filter(({ category }) => category === subject) : [];
     const shown = inSubject.slice(0, MOST_CARDS);
     const hasMore = inSubject.length > shown.length;
 
     return (
       <li
         key={subject}
-        className={classes("drawer", isOpen && "open", (isOpen || subject === closing) && "in-front")}
+        className={classes("drawer", isOpen && "open", filled && "in-front", chosen !== undefined && "handled")}
         style={{ "--column": column, "--row": Math.floor(i / columns) }}
       >
         <div className="drawer-hole" />
@@ -95,7 +107,7 @@ const Cabinet = ({ courses }) => {
             if (target === currentTarget && subject === closing) setClosing(null);
           }}
         >
-          {(isOpen || subject === closing) && (
+          {filled && (
             <div className="drawer-inside" aria-hidden="true">
               {/* We look from the middle, so we see the side that is closer to it. */}
               <div className={column < (columns - 1) / 2 ? "drawer-side right" : "drawer-side left"} />
@@ -121,24 +133,31 @@ const Cabinet = ({ courses }) => {
           </button>
         </div>
 
-        {isOpen && (
-          <ul
-            ref={cards}
-            id={id}
-            // At the start they are there already. Later they come up when a drawer opens.
-            className={classes("index-cards", chosen && "rising")}
-            style={{ "--count": shown.length + hasMore }}
-            aria-label={subject}
-          >
-            {shown.map((course) => <IndexCard key={course._id} course={course} />)}
-            {hasMore && (
-              <li className="index-card index-card-more">
-                <Link to={`/courses?category=${encodeURIComponent(subject)}`}>
-                  All {inSubject.length} courses
-                </Link>
-              </li>
-            )}
-          </ul>
+        {filled && (
+          // Scroll to the cards' resting place, even while they are still in the drawer.
+          <div className="card-space" ref={isOpen ? cards : null}>
+            <ul
+              id={isOpen ? id : undefined}
+              aria-label={subject}
+              aria-hidden={isClosing || undefined}
+              inert={isClosing ? "" : undefined}
+              className="index-cards"
+              style={{ "--count": shown.length + hasMore }}
+            >
+              {shown.map((course) => (
+                <li key={course._id}><IndexCard course={course} /></li>
+              ))}
+              {hasMore && (
+                <li>
+                  <div className="index-card index-card-more">
+                    <Link to={`/courses?category=${encodeURIComponent(subject)}`}>
+                      All {inSubject.length} courses
+                    </Link>
+                  </div>
+                </li>
+              )}
+            </ul>
+          </div>
         )}
       </li>
     );

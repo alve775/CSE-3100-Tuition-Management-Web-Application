@@ -30,6 +30,13 @@ const Teach = lazyPage(() => import('./pages/teach/Teach.jsx'))
 const NewCourse = lazyPage(() => import('./pages/teach/NewCourse.jsx'))
 const EditCourse = lazyPage(() => import('./pages/teach/EditCourse.jsx'))
 const People = lazyPage(() => import('./pages/people/People.jsx'))
+const Recovery = lazyPage(() => import('./pages/auth/Recovery.jsx'))
+const Passport = lazyPage(() => import('./pages/records/Passport.jsx'))
+const Certificate = lazyPage(() => import('./pages/records/Certificate.jsx'))
+const Analytics = lazyPage(() => import('./pages/records/Analytics.jsx'))
+const Work = lazyPage(() => import('./pages/work/Work.jsx'))
+const Discussion = lazyPage(() => import('./pages/work/Discussion.jsx'))
+const Classes = lazyPage(() => import('./pages/classes/Classes.jsx'))
 
 // Goes to the login page, which gets the address of this page to come back to.
 // It travels in the "state" of the browser history, which only this site can write. In the
@@ -85,12 +92,19 @@ const App = () => {
                 <Route path="/courses" element={<Courses />} />
                 <Route path="/courses/:id" element={<Course />} />
                 <Route path="/courses/:id/lessons/:lessonId" element={onlyLoggedIn(<Lesson />)} />
+                <Route path="/courses/:id/work" element={onlyLoggedIn(<Work />)} />
+                <Route path="/courses/:id/lessons/:lessonId/discussion" element={onlyLoggedIn(<Discussion />)} />
                 <Route path="/my-courses" element={onlyLoggedIn(<MyCourses />)} />
+                <Route path="/passport" element={onlyLoggedIn(<Passport />)} />
+                <Route path="/classes" element={onlyLoggedIn(<Classes />)} />
+                <Route path="/certificates/:code?" element={<Certificate />} />
+                <Route path="/teach/:id/analytics" element={onlyTeachers(<Analytics />)} />
                 <Route path="/teach" element={onlyTeachers(<Teach />)} />
                 <Route path="/teach/new" element={onlyTeachers(<NewCourse />)} />
                 <Route path="/teach/:id" element={onlyTeachers(<EditCourse />)} />
                 <Route path="/people" element={onlyAdmins(<People />)} />
                 <Route path="/account" element={onlyLoggedIn(<Account />)} />
+                <Route path="/recovery" element={loading ? loadingMessage : <Recovery key={user?._id ?? "guest"} />} />
                 <Route path="/login" element={onlyLoggedOut(<Login />)} />
                 <Route path="/register" element={onlyLoggedOut(<Register />)} />
                 <Route path="/verify" element={<Verify />} />

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import BookSymbol from "./BookSymbol.jsx";
@@ -17,8 +17,25 @@ const bindings = [
 // A shelf without an owner belongs to a visitor. Its curtains are closed and it has no books.
 const Shelf = ({ courses, owner, loading = false }) => {
   const id = useId();
+  const [query, setQuery] = useState("");
+  const [position, setPosition] = useState(0);
+  const selected = useRef(null);
+  const term = query.trim().normalize().toLowerCase();
+  const matches = term ? courses.filter(({ title, category }) =>
+    [title, category].some((field) => field.normalize().toLowerCase().includes(term))
+  ) : [];
+  const current = matches.length ? position % matches.length : 0;
+  const match = matches[current];
   const { trackRef, canGoBack, canGoForward, goBack, goForward } =
     useShelfScroll(courses.map((course) => course._id).join(","));
+
+  // Move only the shelf, keeping the search field under the reader's fingers.
+  useEffect(() => {
+    const book = selected.current;
+    if (!book) return;
+    const track = book.closest(".shelf-track");
+    track.scrollTo?.({ left: book.offsetLeft + (book.offsetWidth - track.clientWidth) / 2 });
+  }, [match?._id]);
 
   return (
     <div className={loading || courses.length > 0 ? "shelf" : "shelf shelf-empty"}>
@@ -38,7 +55,8 @@ const Shelf = ({ courses, owner, loading = false }) => {
               <Link
                 key={course._id}
                 to={`/courses/${course._id}`}
-                className="spine"
+                ref={course === match ? selected : null}
+                className={course === match ? "spine found" : "spine"}
                 style={{
                   "--cloth": course.cloth.color,
                   "--width": width,
@@ -60,6 +78,25 @@ const Shelf = ({ courses, owner, loading = false }) => {
       </div>
 
       <Curtains owner={owner} ready={!loading} />
+
+      {owner && courses.length > 0 && (
+        <div className="shelf-search" role="search">
+          <input type="search" aria-label="Search your shelf" aria-controls={id} placeholder="Find a book or subject"
+            value={query} onChange={(event) => { setQuery(event.target.value); setPosition(0); }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) selected.current?.click();
+              if (event.key === "Escape") setQuery("");
+            }} />
+          {matches.length > 1 && (
+            <button type="button" onClick={() => setPosition((n) => n + 1)}>Next match</button>
+          )}
+          <span aria-live="polite">
+            {term && (match
+              ? <Link to={`/courses/${match._id}`}>{current + 1} of {matches.length} · {match.title}</Link>
+              : "No matching books")}
+          </span>
+        </div>
+      )}
 
       {(canGoBack || canGoForward) && (
         <div className="shelf-controls">

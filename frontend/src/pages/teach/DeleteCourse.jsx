@@ -77,6 +77,7 @@ const DeleteCourse = ({ course, onDeleted }) => {
         {numbers?.students > 0 && (
           <p>{count(numbers.students, "student")} {numbers.students === 1 ? "loses" : "lose"} access.</p>
         )}
+        <p>This also removes coursework, grades, discussions, certificates, classes, attendance and fee records.</p>
       </ConfirmDialog>
     </section>
   );

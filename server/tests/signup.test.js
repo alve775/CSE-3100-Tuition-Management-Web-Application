@@ -2,6 +2,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { expect, test, vi } from "vitest";
 import sendMail from "../middlewares/sendMail.js"; // the stand-in from setup.js
+import app from "../app.js";
 import { PendingUser } from "../models/pendingUser.js";
 import { User } from "../models/user.js";
 import { api, createUser, password } from "./helpers.js";
@@ -17,6 +18,22 @@ const register = async () => {
 };
 
 const verify = (signUp) => api.post("/api/user/verify").send(signUp);
+
+test("only the isolated demo displays the OTP, even if a normal signup requests demo mode", async () => {
+    const normal = await api.post("/api/user/register").send({ ...newUser, localDemo: true }).expect(200);
+    expect(normal.body).not.toHaveProperty("demoCode");
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    app.locals.localDemo = true;
+    try {
+        const { body } = await api.post("/api/user/register")
+            .send({ ...newUser, email: "sample@example.test" }).expect(200);
+        expect(sendMail).toHaveBeenCalledTimes(1);
+        expect(body.demoCode).toMatch(/^\d{6}$/);
+        await verify({ activationToken: body.activationToken, otp: body.demoCode }).expect(200);
+    } finally {
+        delete app.locals.localDemo;
+    }
+});
 
 // Makes an activation token for the waiting sign-up, with a lifetime of our choice.
 const signActivationToken = async (options) => {

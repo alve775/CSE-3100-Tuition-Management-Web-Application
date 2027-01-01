@@ -5,9 +5,9 @@ import { adam, ann, answerGet, asUser, ivy, openApp } from "./helpers.jsx";
 describe("Header", () => {
   it.each([
     ["a visitor", null, ["Courses", "About", "Log in"]],
-    ["a student", ann, ["Courses", "My courses", "About", "Account"]],
-    ["an instructor", ivy, ["Courses", "My courses", "Teach", "About", "Account"]],
-    ["an admin", adam, ["Courses", "My courses", "Teach", "People", "About", "Account"]],
+    ["a student", ann, ["Courses", "My courses", "Classes", "About", "Account"]],
+    ["an instructor", ivy, ["Courses", "My courses", "Classes", "Teach", "About", "Account"]],
+    ["an admin", adam, ["Courses", "My courses", "Classes", "Teach", "People", "About", "Account"]],
   ])("has the right links for %s", async (_, person, expected) => {
     answerGet({ ...(person && asUser(person)), "/api/course/all": { courses: [] } });
     openApp("/courses");

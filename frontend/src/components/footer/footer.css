@@ -39,6 +39,20 @@
     opacity: 0.8;
   }
 
+  .sound-switch {
+    justify-self: start;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    font: 500 16px var(--sans);
+    color: inherit;
+    text-underline-offset: 4px;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline-color: var(--foil); }
+  }
+
   @media (max-width: 760px) {
     .container {
       grid-template-columns: 1fr;

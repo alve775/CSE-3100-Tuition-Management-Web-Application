@@ -5,6 +5,7 @@ import openPicture from "../../assets/books/curtains-open.webp";
 import { drawOpening } from "./drawOpening.js";
 import { useCurtains } from "./useCurtains.js";
 import "./curtains.css";
+import { playSound } from "../../librarySounds.js";
 
 // The brass rod and the curtains in front of a shelf. Without an owner they are closed.
 // For the person who just logged in they open, as soon as the books are ready.
@@ -16,6 +17,7 @@ const Curtains = ({ owner, ready }) => {
 
   useLayoutEffect(() => {
     if (state !== "opening") return undefined;
+    playSound("curtain");
     return drawOpening(canvas.current, closed.current, open.current);
   }, [state]);
 

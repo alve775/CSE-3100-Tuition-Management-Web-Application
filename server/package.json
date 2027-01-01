@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "demo": "node demo/start.js",
     "make-admin": "node scripts/makeAdmin.js",
     "test": "vitest run"
   },

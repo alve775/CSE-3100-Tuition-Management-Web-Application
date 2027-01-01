@@ -80,6 +80,31 @@ describe("Cabinet", () => {
     expect(cards()).toEqual(["Algebra"]);
   });
 
+  it("keeps the outgoing cards for the return motion without leaving active links or duplicate IDs", async () => {
+    const user = openCabinet();
+    const outgoing = screen.getByRole("list", { name: "Maths" });
+    await user.click(drawer("Programming"));
+    expect(outgoing).toBeInTheDocument();
+    expect(outgoing).toHaveAttribute("aria-hidden", "true");
+    expect(outgoing).toHaveAttribute("inert");
+    expect(outgoing).not.toHaveAttribute("id");
+    expect(cards()).toEqual(["Web Development", "Data Structures"]);
+    wait("Maths");
+    expect(outgoing).not.toBeInTheDocument();
+  });
+
+  it("reverses the same cards if a drawer is reopened before it shuts", async () => {
+    const user = openCabinet();
+    const list = screen.getByRole("list", { name: "Maths" });
+    await user.click(drawer("Maths"));
+    expect(list).toHaveAttribute("inert");
+    await user.click(drawer("Maths"));
+    wait("Maths");
+    expect(screen.getByRole("list", { name: "Maths" })).toBe(list);
+    expect(list).not.toHaveAttribute("inert");
+    expect(cards()).toEqual(["Algebra"]);
+  });
+
   it("keeps the cards inside a drawer until it is really closed", async () => {
     const user = openCabinet();
     const inside = (name) => drawer(name).parentElement.querySelector(".drawer-inside");
@@ -100,13 +125,14 @@ describe("Cabinet", () => {
     const user = openCabinet();
     await user.click(drawer("Science"));
     expect(drawer("Maths").parentElement.querySelector(".drawer-inside")).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".index-cards")).toHaveLength(1);
   });
 
   it("brings the cards into view, because a low drawer can be far below them", async () => {
     const user = openCabinet();
     await user.click(drawer("Science"));
     const { mock } = Element.prototype.scrollIntoView;
-    expect(mock.contexts).toEqual([screen.getByRole("list", { name: "Science" })]);
+    expect(mock.contexts).toEqual([screen.getByRole("list", { name: "Science" }).closest(".card-space")]);
     expect(mock.calls).toEqual([[{ block: "nearest", behavior: "smooth" }]]);
   });
 

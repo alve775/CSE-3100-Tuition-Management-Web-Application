@@ -86,6 +86,16 @@ describe("TurningBook", () => {
     expect(pages()).toEqual(["Two left", "Two right"]);
   });
 
+  it("stops a moving sheet when the reader jumps to another spread", async () => {
+    const user = openBook({ heading: "Look inside" });
+    await user.click(next());
+    expect(sheet()).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Course index" }), "Three");
+    expect(sheet()).not.toBeInTheDocument();
+    expect(pages()).toEqual(["Three left", "Three right"]);
+    expect(next()).toBeDisabled();
+  });
+
   it("does not make a reader wait who goes on while a page still turns", async () => {
     const user = openBook();
     await user.click(next());

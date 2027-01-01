@@ -106,6 +106,12 @@ const Course = () => {
             </dl>
             <p className="course-description">{course.description}</p>
             <CourseActions course={course} />
+            {mayWatch && <nav className="study-links" aria-label="Course tools">
+              <Link to={`/courses/${id}/work`}>Quizzes and assignments</Link>
+              {canEdit(user, course) && <Link to={`/teach/${id}/analytics`}>Analytics</Link>}
+              {entry?.lessons > 0 && entry.done.length === entry.lessons &&
+                <Link to="/passport">View certificate</Link>}
+            </nav>}
           </>
         }
         right={

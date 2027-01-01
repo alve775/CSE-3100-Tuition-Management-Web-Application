@@ -1,16 +1,84 @@
+/* ---------- Reading desk & lighting themes ---------- */
+
+.reading-desk {
+  /* Light reading (daylight in the library) */
+  --desk-surround: var(--wall);
+  --desk-ink: var(--ink);
+  --desk-soft: var(--soft);
+  --desk-line: var(--line);
+  --desk-accent: var(--navy);
+  --desk-accent-dark: var(--navy-dark);
+  --desk-accent-ink: #f4efe0;
+  --desk-paper: var(--paper);
+  --desk-note-paper: #fcfaf2;
+  --desk-note-edge: #e5decb;
+  --desk-rule: rgb(84 103 135 / 19%);
+  --desk-margin-rule: rgb(185 98 109 / 42%);
+  --desk-wood-top: #6d472d;
+  --desk-wood-mid: #53331e;
+  --desk-wood-deep: #382012;
+  --desk-wood-lip: #26150b;
+  --desk-lamp-bg: rgb(251 251 249 / 82%);
+  --desk-lamp-border: rgb(168 132 60 / 55%);
+  --desk-pill-bg: rgb(28 42 74 / 8%);
+  --desk-danger: var(--ox);
+  --desk-focus: var(--navy);
+
+  min-height: 100%;
+  background: var(--desk-surround);
+  color: var(--desk-ink);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Dark reading (brass lamp switched on for warm evening study) */
+.reading-desk[data-lamp="on"] {
+  --desk-surround: #151210;
+  --desk-ink: #efe7d6;
+  --desk-soft: #c3b9a7;
+  --desk-line: #494036;
+  --desk-accent: #dcc48e;
+  --desk-accent-dark: #c7ab6d;
+  --desk-accent-ink: #1a1510;
+  --desk-paper: #24201b;
+  --desk-note-paper: #28231d;
+  --desk-note-edge: #3c342b;
+  --desk-rule: rgb(220 196 142 / 14%);
+  --desk-margin-rule: rgb(196 112 118 / 34%);
+  --desk-wood-top: #2c1a10;
+  --desk-wood-mid: #21130b;
+  --desk-wood-deep: #150b06;
+  --desk-wood-lip: #0c0603;
+  --desk-lamp-bg: rgb(42 35 28 / 92%);
+  --desk-lamp-border: rgb(220 196 142 / 65%);
+  --desk-pill-bg: rgb(220 196 142 / 12%);
+  --desk-danger: #e49aa2;
+  --desk-focus: #dcc48e;
+}
+
 .lesson-page {
   --plate-margin: clamp(24px, 2.4vw, 32px); /* the paper around the video */
 
-  padding-top: clamp(8px, 1.5vw, 20px);
-  padding-bottom: clamp(80px, 10vw, 130px);
+  padding-top: clamp(10px, 1.8vw, 24px);
+  padding-bottom: clamp(64px, 8vw, 110px);
 
   .back-link {
     overflow-wrap: anywhere;
+    color: var(--desk-ink);
   }
 
   .open-book {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    margin-top: 20px;
+    margin-top: 0;
+  }
+
+  .open-book.still {
+    background: var(--desk-paper);
+  }
+
+  .paper {
+    background: var(--desk-paper);
+    color: var(--desk-ink);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   /* More room towards the fold, so that the video and the lines end before its shadow. */
@@ -24,7 +92,7 @@
   }
 
   h1 {
-    margin-top: clamp(20px, 2.4vw, 32px);
+    margin-top: clamp(18px, 2.2vw, 28px);
     font-size: clamp(30px, 3.2vw, 42px);
     line-height: 1.12;
 
@@ -35,13 +103,296 @@
   }
 
   h2 {
-    font-size: clamp(28px, 2.6vw, 34px);
+    font-size: clamp(26px, 2.5vw, 34px);
   }
 
   .lessons {
     margin-top: 14px;
   }
 }
+
+.reading-desk[data-lamp="on"] {
+  :focus-visible {
+    outline-color: var(--desk-focus);
+  }
+
+  .paper::after {
+    background: linear-gradient(90deg, rgb(0 0 0 / 48%), rgb(0 0 0 / 14%) 42%, transparent);
+  }
+
+  .open-book.still {
+    box-shadow:
+      0 0 0 var(--board) var(--cloth),
+      0 34px 58px 8px rgb(0 0 0 / 56%);
+  }
+
+  .lessons {
+    .lesson-length::before {
+      border-top-color: #6b6154;
+    }
+
+    a:focus-visible::after {
+      outline-color: var(--desk-focus);
+    }
+  }
+
+  .tick {
+    color: var(--desk-accent);
+  }
+
+  .btn {
+    border-color: var(--desk-accent);
+    background: var(--desk-accent);
+    color: var(--desk-accent-ink);
+
+    &:hover {
+      background: var(--desk-accent-dark);
+    }
+  }
+
+  .btn-plain {
+    border-color: var(--desk-accent);
+    background: transparent;
+    color: var(--desk-accent);
+
+    &:hover {
+      background: rgb(220 196 142 / 14%);
+    }
+  }
+}
+
+/* ---------- Desk top rail: course link, study navigation & brass lamp ---------- */
+
+.desk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 18px;
+}
+
+.desk-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  min-width: 0;
+}
+
+.desk-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font: 500 15px/1.4 var(--sans);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 2px;
+    color: var(--desk-soft);
+    text-decoration-thickness: 1px;
+
+    &:hover {
+      color: var(--desk-ink);
+    }
+  }
+}
+
+/* ---------- Working Brass Reading Lamp ---------- */
+
+.desk-lamp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 5px 16px 5px 8px;
+  border: 1px solid var(--desk-lamp-border);
+  border-radius: 2px;
+  background: var(--desk-lamp-bg);
+  color: var(--desk-ink);
+  font: 500 14px/1.3 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(20 26 38 / 10%);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    border-color: #a8843c;
+  }
+
+  &.is-lit {
+    box-shadow: 0 0 0 1px rgb(220 196 142 / 28%), 0 6px 22px rgb(243 197 105 / 22%);
+  }
+}
+
+.desk-lamp-svg {
+  flex: none;
+  display: block;
+}
+
+.desk-lamp-chain {
+  transition: transform 0.2s ease;
+}
+
+.desk-lamp-toggle:active .desk-lamp-chain {
+  transform: translateY(2px);
+}
+
+.desk-lamp-copy {
+  display: grid;
+  gap: 1px;
+}
+
+.desk-lamp-name {
+  font-weight: 500;
+  color: var(--desk-ink);
+}
+
+.desk-lamp-state {
+  font-size: 13px;
+  color: var(--desk-soft);
+}
+
+/* ---------- Walnut wood desk surface ---------- */
+
+.desk-surface {
+  position: relative;
+  padding: clamp(20px, 2.8vw, 36px) clamp(16px, 2.6vw, 34px) clamp(28px, 3.6vw, 44px);
+  border: 1px solid rgb(20 10 4 / 38%);
+  border-bottom: 10px solid var(--desk-wood-lip);
+  border-radius: 3px;
+  /* Layered walnut grain texture — original CSS woodcraft */
+  background:
+    linear-gradient(180deg, rgb(255 235 205 / 8%), transparent 16%, transparent 86%, rgb(0 0 0 / 28%)),
+    repeating-linear-gradient(
+      92deg,
+      transparent 0 28px,
+      rgb(22 10 4 / 8%) 28px 30px,
+      transparent 30px 76px,
+      rgb(255 224 185 / 3.5%) 76px 79px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 6%) 0 2px,
+      transparent 2px 14px,
+      rgb(255 230 195 / 3%) 14px 16px,
+      transparent 16px 34px
+    ),
+    linear-gradient(178deg, var(--desk-wood-top), var(--desk-wood-mid) 46%, var(--desk-wood-deep));
+  box-shadow:
+    inset 0 1px 0 rgb(255 235 205 / 16%),
+    inset 0 -2px 6px rgb(0 0 0 / 35%),
+    0 24px 48px -14px rgb(10 6 3 / 38%);
+  overflow: clip;
+}
+
+/* Warm pool of light falling over the desk when the brass reading lamp is switched on */
+.desk-lamp-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 78% 0%,
+      rgb(255 215 138 / 26%),
+      rgb(245 190 100 / 11%) 44%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 90% 65% at 50% 24%,
+      rgb(255 226 164 / 9%),
+      transparent 72%
+    );
+  transition: opacity 0.4s ease;
+}
+
+.reading-desk[data-lamp="on"] .desk-lamp-glow {
+  opacity: 1;
+}
+
+/* ---------- Open book & Silk bookmark ---------- */
+
+.desk-book-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.silk-bookmark {
+  position: absolute;
+  top: -12px;
+  left: calc(66.66% - 26px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 52px;
+  min-height: 78px;
+  padding: 12px 4px 18px;
+  border: 0;
+  background:
+    linear-gradient(90deg, transparent 47%, rgb(220 196 142 / 55%) 47% 53%, transparent 53%),
+    linear-gradient(180deg, #8e2433, #6d1825 58%, #52101a);
+  color: #f6ecd5;
+  font: 500 12px/1.2 var(--sans);
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  filter: drop-shadow(0 6px 8px rgb(12 6 6 / 38%));
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover {
+    transform: translateY(4px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foil);
+    outline-offset: 3px;
+  }
+}
+
+.silk-bookmark-weave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 5%) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.silk-bookmark-tag {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.silk-bookmark-time {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgb(22 10 12 / 48%);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.silk-bookmark-count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid rgb(220 196 142 / 65%);
+  border-radius: 999px;
+  background: rgb(22 10 12 / 55%);
+  color: var(--foil);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* ---------- Video plate & playback resume bar ---------- */
 
 /* A plate in an art book. The size is fixed, so nothing jumps when the video arrives. */
 .lesson-video {
@@ -50,8 +401,8 @@
   display: grid;
   aspect-ratio: 16 / 9;
   /* Fractional video sizes can leave a dark edge. Inset the backing by one pixel. */
-  background: linear-gradient(var(--ink), var(--ink)) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
-  color: var(--paper);
+  background: linear-gradient(#12161f, #12161f) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  color: #fbfbf9;
 
   video {
     width: 100%;
@@ -81,15 +432,50 @@
   }
 }
 
+.desk-playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-top: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--desk-line);
+  color: var(--desk-soft);
+  font: 400 14px/1.4 var(--sans);
+}
+
+.desk-clock {
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--desk-ink);
+    font-weight: 600;
+  }
+}
+
+.desk-resume-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.desk-resume-label {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lesson completion & steps ---------- */
+
 .lesson-steps {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: 12px 20px;
   min-height: 80px; /* the same with and without a button, so the text below stays in place */
   margin-top: 20px;
   padding: 12px 0;
-  border: solid var(--line);
+  border: solid var(--desk-line);
   border-width: 1px 0;
 
   label {
@@ -106,7 +492,7 @@
     width: 22px;
     height: 22px;
     margin: 0;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--desk-ink);
     border-radius: 2px;
     cursor: pointer;
   }
@@ -127,6 +513,18 @@
   }
 }
 
+.lesson-complete-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.lesson-passport-link {
+  color: var(--desk-accent);
+  font: 500 15px/1.4 var(--sans);
+}
+
 .lesson-text {
   max-width: 64ch;
   margin-top: 24px;
@@ -135,8 +533,335 @@
 
 .lesson-progress {
   margin-top: 6px;
-  color: var(--soft);
+  color: var(--desk-soft);
 }
+
+/* ---------- Ruled study notebook & cedar wood pencil ---------- */
+
+.desk-notebook {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--desk-note-edge);
+  border-left: 10px solid var(--navy);
+  border-radius: 2px;
+  background: var(--desk-note-paper);
+  color: var(--desk-ink);
+  box-shadow:
+    3px 4px 0 -1px var(--desk-note-paper),
+    4px 5px 0 0 rgb(18 12 8 / 28%),
+    0 18px 34px -10px rgb(10 6 3 / 42%);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+.reading-desk[data-lamp="on"] .desk-notebook {
+  border-left-color: #3a2e22;
+}
+
+.desk-notebook-ledge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px clamp(18px, 2.8vw, 32px);
+  border-bottom: 1px solid var(--desk-line);
+}
+
+.desk-notebook-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+
+  h2 {
+    font-size: clamp(24px, 2.2vw, 30px);
+  }
+}
+
+.desk-notebook-meta {
+  color: var(--desk-soft);
+  font: 400 14px/1.4 var(--sans);
+}
+
+.desk-pencil {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  transform: rotate(-1.2deg);
+  transition: transform 0.22s ease;
+
+  &:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.desk-notebook-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+.desk-notebook-sheet {
+  position: relative;
+  min-width: 0;
+  padding: 20px clamp(18px, 2.6vw, 30px) 26px clamp(26px, 3.2vw, 40px);
+  background:
+    linear-gradient(90deg, transparent 0 18px, var(--desk-margin-rule) 18px 19px, transparent 19px);
+
+  h3 {
+    font-size: clamp(20px, 1.8vw, 24px);
+  }
+}
+
+.desk-bookmarks-sheet {
+  border-left: 1px solid var(--desk-line);
+}
+
+.desk-sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.desk-count {
+  padding: 2px 9px;
+  border-radius: 2px;
+  background: var(--desk-pill-bg);
+  color: var(--desk-soft);
+  font: 500 13px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-note-form,
+.desk-bookmark-form {
+  margin-bottom: 18px;
+}
+
+.desk-note-stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+
+  label {
+    font: 500 15px/1.4 var(--sans);
+  }
+}
+
+.desk-stamp-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.desk-time-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: 2px;
+  background: var(--desk-pill-bg);
+  color: var(--desk-ink);
+  font: 500 13px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-ruled-textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-soft);
+  border-radius: 0;
+  background: linear-gradient(transparent 31px, var(--desk-rule) 31px) 0 0 / 100% 32px local;
+  color: var(--desk-ink);
+  font: 400 16px/32px var(--text);
+  resize: vertical;
+
+  &::placeholder {
+    color: var(--desk-soft);
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    border-bottom-color: var(--desk-accent);
+    outline: 2px solid var(--desk-focus);
+    outline-offset: 2px;
+  }
+}
+
+.desk-note-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.desk-bookmark-form {
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font: 500 15px/1.4 var(--sans);
+  }
+}
+
+.desk-bookmark-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+
+  input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--desk-soft);
+    border-radius: 0;
+    background: transparent;
+    color: var(--desk-ink);
+    font: 400 16px/1.4 var(--text);
+
+    &::placeholder {
+      color: var(--desk-soft);
+      opacity: 0.85;
+    }
+
+    &:focus-visible {
+      border-bottom-color: var(--desk-accent);
+      outline: 2px solid var(--desk-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.desk-btn-sm {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
+.desk-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--desk-accent);
+  font: 500 14px/1.3 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.82;
+  }
+}
+
+.desk-link-danger {
+  color: var(--desk-danger);
+}
+
+.desk-seek-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 3px 10px;
+  border: 1px solid var(--desk-accent);
+  border-radius: 2px;
+  background: var(--desk-pill-bg);
+  color: var(--desk-accent);
+  font: 600 13px/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--desk-accent);
+    color: var(--desk-accent-ink);
+  }
+}
+
+.desk-empty {
+  color: var(--desk-soft);
+  font: 400 15px/1.6 var(--sans);
+}
+
+.desk-entries {
+  display: grid;
+  gap: 12px;
+}
+
+.desk-note {
+  padding: 12px 14px;
+  border: 1px solid var(--desk-line);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 32%);
+}
+
+.reading-desk[data-lamp="on"] .desk-note {
+  background: rgb(0 0 0 / 18%);
+}
+
+.desk-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.desk-note-body {
+  font: 400 16px/1.6 var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.desk-edit-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.desk-entry-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.desk-bookmark-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--desk-line);
+}
+
+.desk-bookmark-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 400 15px/1.45 var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Responsive layout ---------- */
 
 @media (max-width: 900px) {
   .lesson-page {
@@ -161,5 +886,60 @@
     .paper::after {
       display: none;
     }
+  }
+
+  .silk-bookmark {
+    left: auto;
+    right: 22px;
+  }
+
+  .desk-notebook-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desk-bookmarks-sheet {
+    border-left: 0;
+    border-top: 1px solid var(--desk-line);
+  }
+}
+
+@media (max-width: 600px) {
+  .desk-surface {
+    padding: 16px 10px 22px;
+  }
+
+  .desk-header {
+    align-items: stretch;
+  }
+
+  .desk-lamp-toggle {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .desk-notebook-sheet {
+    padding: 18px 14px 22px 24px;
+    background:
+      linear-gradient(90deg, transparent 0 14px, var(--desk-margin-rule) 14px 15px, transparent 15px);
+  }
+
+  .desk-pencil {
+    max-width: 170px;
+  }
+}
+
+/* ---------- High-contrast & reduced-motion support ---------- */
+
+@media (forced-colors: active) {
+  .desk-surface,
+  .desk-notebook,
+  .desk-lamp-toggle,
+  .silk-bookmark,
+  .desk-seek-btn {
+    border: 1px solid CanvasText;
+  }
+
+  .desk-lamp-glow {
+    display: none;
   }
 }

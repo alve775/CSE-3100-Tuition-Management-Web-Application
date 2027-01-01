@@ -47,7 +47,12 @@ const EditCourse = () => {
   return (
     // The key makes new forms for every course, so nothing typed for one ends up in another.
     <div key={id} className="container page edit-course">
-      <Link to="/teach" className="back-link">Teach</Link>
+      <nav className="study-links" aria-label="Teacher tools">
+        <Link to="/teach" className="back-link">Teach</Link>
+        <Link to={`/courses/${id}/work`}>Quizzes and assignments</Link>
+        <Link to={`/teach/${id}/analytics`}>Analytics</Link>
+        <Link to="/classes">Manage classes</Link>
+      </nav>
       <CourseLessons course={course} />
       <section>
         <h2>Details</h2>

@@ -19,6 +19,7 @@ const fromMoving = (t) => 1 - (1 - t) ** 3;
 // open: the number of the first open page. While a page turns, the one that will be open then.
 // turn: the page that moves, or null. "low" is the first open page when it lies on the right.
 // go: turns to the next page with 1, and to the one before with -1
+// jumpTo: opens a page directly, even if another page is still turning
 // canGo: says if there is one
 // sheet: a ref for the element that moves, see drawPage.js
 // bookEvents, edgeEvents: for the book, and for the strips at its sides that people can pull
@@ -38,6 +39,12 @@ export function usePageTurn({ count, step, startAt }) {
   const open = turn ? turn.low + turn.goal * step : Math.min(settledAt - (settledAt % step), last);
 
   const canGo = (direction) => open + direction * step >= 0 && open + direction * step <= last;
+
+  const jumpTo = (page) => {
+    pointer.current = null;
+    setMoving(null);
+    setSettledAt(page);
+  };
 
   const go = (direction, held) => {
     if (!canGo(direction)) return;
@@ -172,5 +179,5 @@ export function usePageTurn({ count, step, startAt }) {
     },
   });
 
-  return { open, turn, go, canGo, sheet, bookEvents, edgeEvents };
+  return { open, turn, go, jumpTo, canGo, sheet, bookEvents, edgeEvents };
 }

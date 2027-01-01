@@ -15,6 +15,7 @@ const Header = () => {
       <nav aria-label="Main">
         <NavLink to="/courses" className={isAuth ? "not-on-small-phones" : undefined}>Courses</NavLink>
         {isAuth && <NavLink to="/my-courses">My courses</NavLink>}
+        {isAuth && <NavLink to="/classes" className="not-on-phones">Classes</NavLink>}
         {canTeach(user) && <NavLink to="/teach" className="not-on-phones">Teach</NavLink>}
         {user?.role === "admin" && <NavLink to="/people" className="not-on-phones">People</NavLink>}
         <NavLink to="/about" className={isAuth ? "not-on-phones" : undefined}>About</NavLink>

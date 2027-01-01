@@ -31,6 +31,14 @@ export const loginBody = z.object({
 
 export const userIdParams = idParams("account");
 
+export const recoveryBody = loginBody.pick({ password: true });
+
+export const resetBody = registerBody.pick({ password: true }).extend({
+    email: loginBody.shape.email,
+    code: text("Recovery code", 64).transform((value) => value.replaceAll("-", "").toUpperCase())
+        .pipe(z.string().regex(/^[A-F0-9]{32}$/, "Enter your full recovery code")),
+});
+
 export const roleBody = z.object({
     role: z.enum(roles, "Role must be user, instructor or admin"),
 });

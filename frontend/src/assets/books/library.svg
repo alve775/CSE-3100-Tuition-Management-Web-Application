@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 154">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3">
+      <path d="M-1 1 1-1M0 3 3 0M2 4 4 2" stroke="#1c2a4a" stroke-width=".7"/>
+    </pattern>
+    <pattern id="stone" patternUnits="userSpaceOnUse" width="24" height="10">
+      <path d="M0 0H24M0 5H24M6 0V5M18 5V10" stroke="#1c2a4a" stroke-width=".44"/>
+    </pattern>
+    <g id="window">
+      <path d="M-8 0V-31a8 8 0 0 1 16 0V0M-10-31H10M-10 0H10V3H-10Z"/>
+      <path d="M-5.5-1V-31a5.5 5.5 0 0 1 11 0V-1Z" fill="#1c2a4a"/>
+      <path d="M0-1V-36M-5-31H5M-5-24H5M-5-16H5M-5-8H5" stroke="white" stroke-width=".85"/>
+      <path d="M-10 5H10M-9-42H9"/>
+    </g>
+    <g id="column" fill="white">
+      <path d="M-5 0H5L6 48H-6Z"/>
+      <path d="M-8-3H8L5 1H-5ZM-7 1H7V4H-7ZM-7 47H7V50H-7ZM-8 50H8V53H-8Z"/>
+      <path d="M-2 6-3 45M1 6V45M3 6 4 45M5 6 6 45"/>
+    </g>
+    <!-- The two wings share their stonework and the ribs of the reading room dome. -->
+    <g id="west">
+      <path d="M180 18Q143 23 143 55V67H180" fill="url(#hatch)"/>
+      <path d="M180 18Q154 23 154 55M180 18Q169 23 169 55M180 18V55M141 52H180M140 55H180"/>
+      <path d="M46 132V68L64 54H135V132Z" fill="url(#stone)"/>
+      <path d="M46 68 64 54H135V68Z" fill="url(#hatch)"/>
+      <path d="M40 67H124V71H43ZM43 75H124M44 126H124M42 131H128V135H42Z" fill="white"/>
+      <path d="M48 76V126M51 76V126M45 72H123" stroke-width="2"/>
+      <use xlink:href="#window" x="65" y="120"/>
+      <use xlink:href="#window" x="90" y="120"/>
+      <path d="M106 75V126M109 75V126M116 73V130" stroke-width="2"/>
+      <path d="M115 75H180V130H115Z" fill="url(#hatch)"/>
+      <use xlink:href="#window" x="143" y="120"/>
+      <use xlink:href="#column" x="129" y="77"/>
+      <use xlink:href="#column" x="157" y="77"/>
+      <path d="M16 136H124M5 138H42M34 141H98M80 144H110M98 148H152M22 134H53"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#1c2a4a" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+    <use xlink:href="#west"/>
+    <use xlink:href="#west" transform="translate(360) scale(-1 1)"/>
+    <path d="M180 3V9M173 18V11L180 7 187 11V18ZM171 18H189M172 12H188M177 12V17M183 12V17" fill="white"/>
+    <path d="M122 75V66H238V75ZM109 66 180 38 251 66Z" fill="white" stroke-width="2"/>
+    <path d="M125 62 180 42 235 62ZM118 69H242M118 72H242M123 76H237" fill="url(#hatch)"/>
+    <circle cx="180" cy="54" r="6" fill="white"/>
+    <circle cx="180" cy="54" r="3" fill="#1c2a4a"/>
+    <path d="M166 130V99a14 14 0 0 1 28 0V130Z" fill="white"/>
+    <path d="M169 130V99a11 11 0 0 1 22 0V130Z" fill="#1c2a4a"/>
+    <path d="M180 89V130M169 99H191M172 92 180 99 188 92M172 103H188V127H172Z" stroke="white" stroke-width=".9"/>
+    <path d="M116 130H244V134H116ZM112 134H248V138H112ZM108 138H252V142H108ZM103 142H257V145H103Z" fill="white"/>
+    <path d="M130 148H236M162 151H199M119 133H236M114 137H228M110 141H221M105 144H211" stroke-width=".7"/>
+  </g>
+</svg>

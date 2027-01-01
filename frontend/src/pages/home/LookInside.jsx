@@ -18,12 +18,12 @@ const guideForReaders = (hasCourses) => ({
   title: "How it works",
   color: "var(--navy)",
   left: (
-    <>
+    <div className="title-page">
       <h3>A library of courses</h3>
       <p>Each book is a course. Open one to read about the subject and see the lessons inside.</p>
       <p>When you take a course, its book appears on your shelf.</p>
-      {hasCourses && <p>Turn the pages to look into the courses.</p>}
-    </>
+      {hasCourses && <p className="turn-hint">Turn the page or choose a course from the index.</p>}
+    </div>
   ),
   right: (
     <>
@@ -187,8 +187,7 @@ const LookInside = ({ books }) => {
 
   return (
     <section className="container look-inside">
-      <h2>{heading}</h2>
-      <TurningBook spreads={[...guides, ...spreads]} startAt={startAt} onOpen={setOpen} />
+      <TurningBook heading={heading} spreads={[...guides, ...spreads]} startAt={startAt} onOpen={setOpen} />
     </section>
   );
 };

@@ -141,6 +141,8 @@ const verifyLimitPerIp = createLimit({
 const router = express.Router();
 
 router.post("/user/login", loginLimitPerIp, loginLimitPerEmail);
+router.post("/user/recovery-code", loginLimitPerIp);
+router.post("/user/reset-password", loginLimitPerIp, loginLimitPerEmail);
 router.post("/user/register", registerLimitPerIp, registerLimitPerEmail);
 router.post("/user/verify", verifyLimitPerIp);
 

@@ -22,6 +22,8 @@ The page now goes: the shelf, the book, "Available in the library", the card cab
 - Arrows below the book, and the outer edge of a page can be clicked or dragged. The corner lifts a little
   below the mouse, so people see that it turns. On a phone you swipe, and one page is shown at a time.
 - The title of the course stands between the arrows. There are no page numbers.
+- The course index above the book opens any course in it directly. On a phone it opens the
+  title page first. The index follows the reader when they turn the pages.
 - Every page has the same height, so the site does not jump. Long texts are cut, and the course page has
   all of them.
 
@@ -29,6 +31,9 @@ The page now goes: the shelf, the book, "Available in the library", the card cab
 
 - One drawer for every category. The empty drawers are only decoration. A drawer slides out and its
   courses stand on top of the cabinet as index cards. The first one is open from the start.
+- The cards lift and fan out when a drawer opens. They slip back into it as it closes.
+  Their links become inactive as soon as the drawer starts closing. With reduced motion the
+  change is immediate.
 - 6 drawers in a row on a computer, 3 on a tablet and 2 on a phone. More subjects make more rows.
 - A drawer shows at most 8 courses. The last card then leads to the whole list of that category.
 - Without courses there is no cabinet.
@@ -53,6 +58,8 @@ them change at once.
   pieces in CSS 3D. Its front is cut out of the same picture, so a closed one cannot be told apart from it.
   With more subjects, the second row of the picture is repeated.
 - **Card:** ordinary HTML. The name is written in La Belle Aurore, a new font of 18 kB.
+- **Illustration:** the library on the guide and the card pocket is one drawing in
+  `frontend/src/assets/books/library.svg`.
 
 ## Other choices
 

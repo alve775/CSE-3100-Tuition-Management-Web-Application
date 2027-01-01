@@ -8,6 +8,9 @@ import userRoutes from './routes/user.js';
 import courseRoutes from './routes/course.js';
 import teachRoutes from './routes/teach.js';
 import learnRoutes from './routes/learn.js';
+import recordsRoutes from './routes/records.js';
+import classesRoutes from './routes/classes.js';
+import workRoutes from './routes/work.js';
 
 // This file only builds the app. Loading .env, connecting to the database and
 // listening on a port all happen in index.js, so tests can import this safely.
@@ -57,6 +60,9 @@ app.use('/api', userRoutes);
 app.use('/api', courseRoutes);
 app.use('/api', teachRoutes);
 app.use('/api', learnRoutes);
+app.use('/api', recordsRoutes);
+app.use('/api', classesRoutes);
+app.use('/api', workRoutes);
 
 // Keep these last: Express tries everything in order, from top to bottom.
 app.use(notFound);

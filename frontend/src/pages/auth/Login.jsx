@@ -15,6 +15,17 @@ const Login = () => {
 
   return (
     <AuthPage title="Log in">
+        {import.meta.env.MODE === "demo" && (
+          <div className="demo-accounts">
+            <p>Local demo · Choose a sample account</p>
+            {["Student", "Teacher", "Guardian", "Admin"].map((name) => (
+              <button key={name} type="button" disabled={btnLoading}
+                onClick={() => loginUser(name.toLowerCase() + "@example.test", "library-demo")}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         <form className='form' onSubmit={submitHandler}>
             <label htmlFor='email'>Email</label>
             <input
@@ -40,6 +51,7 @@ const Login = () => {
                 {btnLoading ? "Please wait..." : "Log in"}
             </button>
         </form>
+        <p><Link to="/recovery">Forgot your password?</Link></p>
         <p>
             New here? <Link to='/register'>Create account</Link>
         </p>

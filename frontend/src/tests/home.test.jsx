@@ -23,6 +23,28 @@ describe("Home", () => {
     sessionStorage.clear();
   });
 
+  it("pulls matches forward by subject, cycles between them and clears on Escape", async () => {
+    answerGet({
+      ...asUser(adam),
+      "/api/course/all": { courses: [algebra, physics, chemistry] },
+      "/api/course/c1/lectures": { lectures: [] },
+      "/api/course/c2/lectures": { lectures: [] },
+      "/api/course/c3/lectures": { lectures: [] },
+    });
+    const user = openApp("/");
+    const search = await screen.findByRole("searchbox", { name: "Search your shelf" });
+    await user.type(search, "science");
+    expect(shelf().getByRole("link", { name: "Physics" })).toHaveClass("found");
+    await user.click(screen.getByRole("button", { name: "Next match" }));
+    expect(shelf().getByRole("link", { name: "Chemistry" })).toHaveClass("found");
+    expect(screen.getByRole("link", { name: /2 of 2/ })).toHaveAttribute("href", "/courses/c3");
+    await user.type(search, " fiction");
+    expect(screen.getByText("No matching books")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(search).toHaveValue("");
+    expect(document.querySelector(".spine.found")).toBeNull();
+  });
+
   it("shows a visitor closed curtains on the shelf, the learning guide, and the available courses", async () => {
     answerGet({ "/api/course/all": { courses: [algebra, physics] } });
     openApp("/");

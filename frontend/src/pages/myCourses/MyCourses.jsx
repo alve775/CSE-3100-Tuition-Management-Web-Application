@@ -5,24 +5,40 @@ import CourseVolume from "../../components/book/CourseVolume.jsx";
 import { goOnText, progressText } from "../../components/book/progress.js";
 import { useCourseVolumes } from "../../components/book/useCourseVolumes.js";
 import { MyCoursesData } from "../../components/context/MyCoursesContext.jsx";
+import { siteName } from "../../config.js";
 import { usePageTitle } from "../../usePageTitle.js";
+import CompletionStamp from "../records/CompletionStamp.jsx";
 import "./myCourses.css";
+
+const isCourseFinished = (entry) => entry.lessons > 0 && entry.done.length === entry.lessons;
 
 // What stands below a book: how far the reader is, and the link to go on.
 const Progress = ({ course, entry }) => {
   if (entry.lessons === 0) return <p>No lessons yet</p>;
   const name = goOnText(entry);
+  const finished = isCourseFinished(entry);
 
   return (
     <>
       <p>{progressText(entry.done.length, entry.lessons)}</p>
-      <Link
-        to={`/courses/${course._id}/lessons/${entry.next}`}
-        // A list of links that are all called "Continue" helps nobody.
-        aria-label={`${name}: ${course.title}`}
-      >
-        {name}
-      </Link>
+      <div className="my-course-links">
+        <Link
+          to={`/courses/${course._id}/lessons/${entry.next}`}
+          // A list of links that are all called "Continue" helps nobody.
+          aria-label={`${name}: ${course.title}`}
+        >
+          {name}
+        </Link>
+        {finished && (
+          <Link
+            to="/passport"
+            className="my-course-passport-link"
+            aria-label={`Reading passport for ${course.title}`}
+          >
+            Passport
+          </Link>
+        )}
+      </div>
     </>
   );
 };
@@ -83,22 +99,40 @@ const MyCourses = () => {
   } else {
     content = (
       <div className="volumes">
-        {volumes.map(({ course, entry }) => (
-          <CourseVolume
-            key={course._id}
-            course={course}
-            titleAs="h2"
-            ribbon={entry.lessons && entry.done.length / entry.lessons}
-            footer={<Progress course={course} entry={entry} />}
-          />
-        ))}
+        {volumes.map(({ course, entry }) => {
+          const finished = isCourseFinished(entry);
+          return (
+            <div
+              key={course._id}
+              className={finished ? "my-course-item is-finished" : "my-course-item"}
+            >
+              <CourseVolume
+                course={course}
+                titleAs="h2"
+                ribbon={entry.lessons && entry.done.length / entry.lessons}
+                footer={<Progress course={course} entry={entry} />}
+              />
+              {finished && (
+                <CompletionStamp
+                  variant="book"
+                  label="Completed"
+                  detail={siteName}
+                  className="my-course-stamp"
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
     );
   }
 
   return (
     <div className="container page my-courses">
-      <h1>My courses</h1>
+      <div className="page-head">
+        <h1>My courses</h1>
+        <Link to="/passport" className="btn btn-plain">Reading passport</Link>
+      </div>
       {content}
     </div>
   );

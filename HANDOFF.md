@@ -1,6 +1,14 @@
-# Landing page handoff
+# Tuition library handoff
 
-The landing page work is complete in `ac89181` on `main` (1 January 2027).
+The current feature pass is in the working tree. Keep enrollment free and the monthly ledger manual and illustrative. Do not add a payment gateway or require a new service.
+Start the [local demo](README.md#try-the-local-demo) with `cd server && npm run demo`. It runs on localhost port 5174 with separate temporary storage. Never enable its on-screen registration code in the persistent server.
+
+- Page routes and permissions live in `frontend/src/App.jsx`. API registration lives in `server/app.js`.
+- The desk in `pages/lesson` stores notes, bookmarks, lamp and playback position in browser storage. Course completion still uses the enrollment record.
+- The work, records and classes pages have matching API route files. A student's guardian grant is revocable and read-only. Reports share averages, never the submitted text.
+- Keep course cleanup in `server/controllers/teach.js` current when adding dependent collections. Use `server/tests/courseCleanup.test.js` to verify it.
+- Recovery uses a saved code. The test accounts use fictional addresses and share the demo password in the README.
+
 Run `git status -sb` and `git log -3 --oneline` to see what has changed since then.
 The [design notes](docs/superpowers/specs/2027-01-01-landing-page-design.md)
 describe the three additions and the [README](README.md#setup) covers local setup.
@@ -34,10 +42,8 @@ The server tests use temporary MongoDB and need permission to listen on local po
 (cd server && npm test -- --maxWorkers=2)
 ```
 
-At this checkpoint, all 455 frontend and 221 server tests passed. Lint and build passed.
-The sample catalogue and uploaded videos belong to a temporary local demo. A fresh
-checkout starts without them. See [Add a course](README.md#add-a-course) to populate a
-local installation. Keep credentials, uploads and database files out of Git.
+Generated sample clips live in `server/demo/videos`. The regular server starts without sample data.
+See [Add a course](README.md#add-a-course) to populate a persistent installation. Keep credentials, real uploads and database files out of Git.
 
 For a visual check, try a guest and a signed-in student, then an instructor or admin.
 Check the curtain opening after login, turn a page, switch subjects and follow a course
